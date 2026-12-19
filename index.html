@@ -83,6 +83,10 @@ button{font:inherit}
     <div><label class="f" for="maxAge">최대 데이터 나이 (시간)</label><input id="maxAge" type="number" inputmode="numeric" value="12"></div>
     <div><label class="f" for="minRoi">최소 이익률 (%)</label><input id="minRoi" type="number" inputmode="numeric" value="5"></div>
   </div>
+  <div class="row">
+    <div><label class="f" for="capacity">적재 한도 (kg, 0=무시)</label><input id="capacity" type="number" inputmode="numeric" value="0"></div>
+    <div></div>
+  </div>
 
   <label class="f">자원 종류</label>
   <div class="chips" id="kinds"></div>
@@ -93,8 +97,8 @@ button{font:inherit}
   <label class="f">도시</label>
   <div class="chips" id="cities"></div>
 
-  <label class="f" for="custom">추가 아이템 ID (쉼표로 구분)</label>
-  <input id="custom" type="text" autocapitalize="characters" autocomplete="off" placeholder="예: T6_2H_BOW@1, T8_MOUNT_MAMMOTH_TRANSPORT">
+  <label class="f" for="custom">추가 아이템 (게임 속 이름 또는 ID, 쉼표로 구분)</label>
+  <input id="custom" type="text" autocomplete="off" placeholder="예: 장로의 수송용 맘모스, 마스터의 활, T6_2H_BOW@1">
 </div>
 </details>
 
@@ -107,7 +111,7 @@ button{font:inherit}
 <b>안 팔릴 때 즉시판매</b>: 판매 주문이 안 나가서 도착 도시 구매 주문에 바로 넘길 때의 개당 이익이에요. 빨간 마이너스면 못 팔면 손해 보는 거래입니다.<br>
 <b>7일 평균가</b>: 현재 판매가가 평균보다 30% 넘게 높으면 잠깐 튄 가격일 수 있어요.<br>
 <b>레드존 경유</b>: 칼리온·블랙마켓은 레드존을 지나야 해서 털릴 위험이 있어요.</p>
-<p class="note">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량과 예산 중 작은 값입니다. 맘모스 적재량(무게)은 따로 확인하세요.</p>
+<p class="note">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량·예산·적재 한도 중 가장 작은 값입니다. 아이템 이름과 무게는 게임 데이터(ao-bin-dumps)에서 가져왔어요.</p>
 </main>
 
 <script id="calc">
@@ -156,6 +160,8 @@ function findTrades(prices,vol,o,labels,now=Date.now()){
         const known=[vol[id+"|"+a],vol[id+"|"+b]].filter(x=>x!==undefined).map(x=>x.n);
         const daily=known.length?Math.min(...known):null;
         const lim=[]; if(daily!==null) lim.push(Math.floor(daily)); if(o.budget>0) lim.push(Math.floor(o.budget/buy));
+        const weight=o.weightOf?o.weightOf(id):null;
+        if(o.capacity>0&&weight) lim.push(Math.floor(o.capacity/weight));
         const qty=lim.length?Math.min(...lim):null;
         // 손익분기: 이 가격까지 사면 이익 0 / 목표 이익률을 지키려면 이 가격까지
         const breakEven=net, target=net/(1+Math.max(o.minRoi,0)/100);
@@ -164,7 +170,7 @@ function findTrades(prices,vol,o,labels,now=Date.now()){
         // 도착 도시 7일 평균 거래가와 비교 (현재 판매가가 일시적으로 튄 건지)
         const avg7=vol[id+"|"+b]?.avg||null, spike=avg7?(sell/avg7-1)*100:null;
         const zone=ZONE[a]||ZONE[b]||"";
-        out.push({id,name:labels[id]||id,from:a,to:b,buy,sell,mode,profit,roi,daily,qty,total:qty?profit*qty:null,age:Math.max(ba,sa),breakEven,target,dump,avg7,spike,zone});
+        out.push({id,name:labels[id]||id,from:a,to:b,buy,sell,mode,profit,roi,daily,qty,total:qty?profit*qty:null,age:Math.max(ba,sa),weight,perKg:weight?profit/weight:null,breakEven,target,dump,avg7,spike,zone});
       }}}
   out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
   return out;
@@ -181,17 +187,28 @@ const fmt=(n,d=0)=>n===null||n===undefined?"-":n.toLocaleString("ko-KR",{maximum
 function chips(el,items,checked,name){
   $(el).innerHTML=items.map(([v,t])=>`<label><input type="checkbox" name="${name}" value="${v}" ${checked.includes(String(v))?"checked":""}>${esc(t)}</label>`).join("");
 }
+// 게임 속 한글 이름·무게 (ao-bin-dumps에서 추출한 items-ko.json)
+let ITEMS={};
+const itemsReady=fetch("items-ko.json").then(r=>r.ok?r.json():{}).then(d=>{ITEMS=d}).catch(()=>{});
+function tierOf(id){const t=id.match(/^T(\d)/),e=id.match(/@(\d)/);return t?`T${t[1]}.${e?e[1]:0}`:"";}
+function nameOf(id,fallback){const n=ITEMS[id]?.[0];return n?`${n} (${tierOf(id)})`:(fallback||id);}
+const weightOf=id=>ITEMS[id]?.[1]??null;
+function findByName(q){
+  const ex=Object.keys(ITEMS).filter(k=>ITEMS[k][0]===q);
+  if(ex.length) return ex;
+  return Object.keys(ITEMS).filter(k=>ITEMS[k][0].includes(q)).slice(0,30);
+}
 let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER","CLOTH"],"kind");
 chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
 chips("enchs",[0,1,2,3,4].map(e=>[e,"."+e]),saved.enchs||["0","1"],"ench");
 chips("cities",Object.entries(CITIES),saved.cities||Object.keys(CITIES),"city");
-for(const k of ["server","mode","budget","premium","maxAge","minRoi","custom"]) if(saved[k]!==undefined) $(k).value=saved[k];
+for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom"]) if(saved[k]!==undefined) $(k).value=saved[k];
 
 const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
 function save(){
   const s={kinds:picked("kind"),tiers:picked("tier"),enchs:picked("ench"),cities:picked("city")};
-  for(const k of ["server","mode","budget","premium","maxAge","minRoi","custom"]) s[k]=$(k).value;
+  for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom"]) s[k]=$(k).value;
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
 }
 document.addEventListener("change",save);
@@ -201,7 +218,7 @@ function chunk(a,n){const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n)
 function mdy(d){return `${d.getUTCMonth()+1}-${d.getUTCDate()}-${d.getUTCFullYear()}`;}
 
 let results=[],sortKey="total";
-const SORTS=[["total","예상 총이익"],["profit","개당 이익"],["roi","이익률"],["daily","거래량"],["age","최신순"]];
+const SORTS=[["total","예상 총이익"],["perKg","kg당 이익"],["profit","개당 이익"],["roi","이익률"],["daily","거래량"],["age","최신순"]];
 function drawSort(){
   $("sortbar").innerHTML=results.length?SORTS.map(([k,t])=>`<button data-k="${k}" class="${k===sortKey?"on":""}">${t}</button>`).join(""):"";
 }
@@ -220,7 +237,7 @@ function drawList(){
       <div>추천 수량<span>${fmt(r.qty)}</span></div>
       <div>일 거래량<span>${fmt(r.daily)}</span></div>
       <div>데이터<span class="${r.age>6?"old":""}">${fmt(r.age,1)}시간 전</span></div>
-      <div>ID<span style="font-size:12px;overflow-wrap:anywhere">${esc(r.id)}</span></div>
+      <div>kg당 이익<span>${r.perKg!==null?fmt(r.perKg):"-"}</span></div>
     </div>
     <div class="be">
       손익분기 구매가 <b>${fmt(r.breakEven)}</b> · 이익률 ${fmt(+$("minRoi").value||0)}% 유지 <b>${fmt(r.target)}</b> 까지<br>
@@ -234,10 +251,17 @@ $("go").addEventListener("click",async()=>{
   save();
   const st=$("status"); st.className="";
   const {ids,labels}=resourceIds(picked("kind"),picked("tier").map(Number),picked("ench").map(Number));
-  for(let c of $("custom").value.split(",")){c=c.trim().toUpperCase(); if(c&&!ids.includes(c)) ids.push(c);}
+  await itemsReady;
+  const missing=[];
+  for(let c of $("custom").value.split(",")){
+    c=c.trim(); if(!c) continue;
+    const found=/[가-힣]/.test(c)?findByName(c):[c.toUpperCase()];
+    if(!found.length) missing.push(c);
+    for(const f of found) if(!ids.includes(f)) ids.push(f);
+  }
   const cities=picked("city");
   if(!ids.length||cities.length<2){st.textContent="자원·티어를 고르고 도시를 2곳 이상 선택하세요.";return;}
-  const o={premium:$("premium").value==="1",mode:$("mode").value,budget:+$("budget").value||0,maxAge:+$("maxAge").value||12,minRoi:+$("minRoi").value||0};
+  const o={weightOf,capacity:+$("capacity").value||0,premium:$("premium").value==="1",mode:$("mode").value,budget:+$("budget").value||0,maxAge:+$("maxAge").value||12,minRoi:+$("minRoi").value||0};
   const host=$("server").value, loc=encodeURIComponent(cities.join(","));
   $("go").disabled=true;
   try{
@@ -254,7 +278,8 @@ $("go").addEventListener("click",async()=>{
       }
     }catch(e){hist=[];}
     results=findTrades(prices,dailyVolume(hist),o,labels); sortKey="total";
-    const t=new Date(); st.textContent=`이익 나는 교역 ${results.length}건 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${hist.length?"":" · 거래량 정보 없음"}`;
+    for(const r of results) r.name=nameOf(r.id,r.name);
+    const t=new Date(); st.textContent=`이익 나는 교역 ${results.length}건 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${hist.length?"":" · 거래량 정보 없음"}${missing.length?" · 못 찾은 이름: "+missing.join(", "):""}`;
     if(results.length) $("setBox").open=false;
   }catch(e){
     results=[]; st.className="err";
