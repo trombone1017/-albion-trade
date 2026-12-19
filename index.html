@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14201c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="알비온 교역">
+<title>알비온 교역 계산기</title>
+<style>
+:root{--bg:#14201c;--card:#1d2c27;--line:#2d4038;--ink:#eef3ef;--mute:#9fb3aa;--gold:#f2c14e;--good:#7fd99a;--bad:#ff8a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:26px;line-height:1.15;margin:8px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none}
+summary::after{content:"▾";float:right;color:var(--mute)}
+details[open] summary::after{content:"▴"}
+.box{padding:0 16px 16px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=number],input[type=text],select{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1815;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#0f1815;font-size:14px;cursor:pointer;user-select:none}
+.chips input{display:none}
+.chips label:has(input:checked){background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit}
+#go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1404;font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
+#go:disabled{opacity:.6}
+#status{color:var(--mute);font-size:14px;min-height:20px;margin-bottom:10px}
+#status.err{color:var(--bad)}
+.sortbar{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.sortbar button{flex:none;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.sortbar button.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card .nm{font-weight:700;font-size:17px}
+.card .tot{color:var(--good);font-weight:700;font-size:18px;white-space:nowrap}
+.route{margin:6px 0;font-size:15px}
+.route b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;font-size:13px;color:var(--mute)}
+.grid span{display:block;color:var(--ink);font-size:15px}
+.old{color:var(--bad)!important}
+.note{color:var(--mute);font-size:13px;line-height:1.6}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>알비온 교역 계산기</h1>
+<p class="sub">싸게 사서 비싸게 팔 도시를 찾아줍니다. 시세: Albion Online Data Project</p>
+
+<details id="setBox" open>
+<summary>설정</summary>
+<div class="box">
+  <div class="row">
+    <div><label class="f" for="server">서버</label>
+      <select id="server">
+        <option value="https://east.albion-online-data.com">아시아 (East)</option>
+        <option value="https://west.albion-online-data.com">아메리카 (West)</option>
+        <option value="https://europe.albion-online-data.com">유럽 (Europe)</option>
+      </select></div>
+    <div><label class="f" for="mode">판매 방식</label>
+      <select id="mode">
+        <option value="order">판매 주문 걸기</option>
+        <option value="instant">즉시 판매</option>
+      </select></div>
+  </div>
+  <div class="row">
+    <div><label class="f" for="budget">예산 (은화)</label><input id="budget" type="number" inputmode="numeric" value="5000000"></div>
+    <div><label class="f" for="premium">프리미엄</label>
+      <select id="premium"><option value="1">있음 (세금 4%)</option><option value="0">없음 (세금 8%)</option></select></div>
+  </div>
+  <div class="row">
+    <div><label class="f" for="maxAge">최대 데이터 나이 (시간)</label><input id="maxAge" type="number" inputmode="numeric" value="12"></div>
+    <div><label class="f" for="minRoi">최소 이익률 (%)</label><input id="minRoi" type="number" inputmode="numeric" value="5"></div>
+  </div>
+
+  <label class="f">자원 종류</label>
+  <div class="chips" id="kinds"></div>
+  <label class="f">티어</label>
+  <div class="chips" id="tiers"></div>
+  <label class="f">마법부여</label>
+  <div class="chips" id="enchs"></div>
+  <label class="f">도시</label>
+  <div class="chips" id="cities"></div>
+
+  <label class="f" for="custom">추가 아이템 ID (쉼표로 구분)</label>
+  <input id="custom" type="text" autocapitalize="characters" autocomplete="off" placeholder="예: T6_2H_BOW@1, T8_MOUNT_MAMMOTH_TRANSPORT">
+</div>
+</details>
+
+<button id="go">이익 찾기</button>
+<div id="status"></div>
+<div class="sortbar" id="sortbar"></div>
+<div id="list"></div>
+
+<p class="note">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량과 예산 중 작은 값입니다. 맘모스 적재량(무게)은 따로 확인하세요.</p>
+</main>
+
+<script id="calc">
+const CITIES={"Bridgewatch":"브리지워치","Martlock":"마틀록","Thetford":"테트포드","Fort Sterling":"포트 스털링","Lymhurst":"림허스트","Caerleon":"칼리온","Brecilien":"브레실리엔","Black Market":"블랙마켓"};
+const BM="Black Market",SETUP=0.025;
+const RES=[["WOOD","원목",1],["ORE","광석",1],["HIDE","생가죽",1],["FIBER","섬유",1],["ROCK","돌",0],["PLANKS","판자",1],["METALBAR","금속괴",1],["LEATHER","가죽",1],["CLOTH","천",1],["STONEBLOCK","석재 블록",0]];
+
+function resourceIds(kinds,tiers,enchs){
+  const ids=[],labels={};
+  for(const [k,n,can] of RES){ if(!kinds.includes(k)) continue;
+    for(const t of tiers) for(const e of enchs){
+      if(e>0&&(!can||t<4)) continue;
+      const id=e===0?`T${t}_${k}`:`T${t}_${k}_LEVEL${e}@${e}`;
+      ids.push(id); labels[id]=`${n} T${t}.${e}`;
+    }}
+  return {ids,labels};
+}
+function parseDate(s){ if(!s||s.startsWith("0001")) return null; const d=new Date(s.endsWith("Z")?s:s+"Z"); return isNaN(d)?null:d; }
+function ageH(d,now){ return d?(now-d)/36e5:null; }
+function dailyVolume(hist){
+  const v={};
+  for(const h of hist){ const d=h.data||[]; if(!d.length) continue;
+    v[h.item_id+"|"+h.location]=d.reduce((s,x)=>s+(x.item_count||0),0)/d.length; }
+  return v;
+}
+function findTrades(prices,vol,o,labels,now=Date.now()){
+  const tax=o.premium?0.04:0.08,by={},out=[];
+  for(const p of prices)(by[p.item_id]??={})[p.city]=p;
+  for(const [id,cs] of Object.entries(by)){
+    for(const [a,pa] of Object.entries(cs)){
+      if(a===BM) continue;
+      const buy=pa.sell_price_min||0, ba=ageH(parseDate(pa.sell_price_min_date),now);
+      if(buy<=0||ba===null||ba>o.maxAge) continue;
+      for(const [b,pb] of Object.entries(cs)){
+        if(b===a) continue;
+        let sell,sa,net,mode;
+        if(o.mode==="instant"||b===BM){ sell=pb.buy_price_max||0; sa=ageH(parseDate(pb.buy_price_max_date),now); net=sell*(1-tax); mode="즉시판매"; }
+        else { sell=pb.sell_price_min||0; sa=ageH(parseDate(pb.sell_price_min_date),now); net=sell*(1-tax-SETUP); mode="판매주문"; }
+        if(sell<=0||sa===null||sa>o.maxAge) continue;
+        const profit=net-buy, roi=profit/buy*100;
+        if(profit<=0||roi<o.minRoi) continue;
+        const known=[vol[id+"|"+a],vol[id+"|"+b]].filter(x=>x!==undefined);
+        const daily=known.length?Math.min(...known):null;
+        const lim=[]; if(daily!==null) lim.push(Math.floor(daily)); if(o.budget>0) lim.push(Math.floor(o.budget/buy));
+        const qty=lim.length?Math.min(...lim):null;
+        out.push({id,name:labels[id]||id,from:a,to:b,buy,sell,mode,profit,roi,daily,qty,total:qty?profit*qty:null,age:Math.max(ba,sa)});
+      }}}
+  out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
+  return out;
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY="albionTradeSettings";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=0)=>n===null||n===undefined?"-":n.toLocaleString("ko-KR",{maximumFractionDigits:d,minimumFractionDigits:d});
+
+function chips(el,items,checked,name){
+  $(el).innerHTML=items.map(([v,t])=>`<label><input type="checkbox" name="${name}" value="${v}" ${checked.includes(String(v))?"checked":""}>${esc(t)}</label>`).join("");
+}
+let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER","CLOTH"],"kind");
+chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
+chips("enchs",[0,1,2,3,4].map(e=>[e,"."+e]),saved.enchs||["0","1"],"ench");
+chips("cities",Object.entries(CITIES),saved.cities||Object.keys(CITIES),"city");
+for(const k of ["server","mode","budget","premium","maxAge","minRoi","custom"]) if(saved[k]!==undefined) $(k).value=saved[k];
+
+const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+function save(){
+  const s={kinds:picked("kind"),tiers:picked("tier"),enchs:picked("ench"),cities:picked("city")};
+  for(const k of ["server","mode","budget","premium","maxAge","minRoi","custom"]) s[k]=$(k).value;
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener("change",save);
+
+async function getJSON(url){ const r=await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
+function chunk(a,n){const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o;}
+function mdy(d){return `${d.getUTCMonth()+1}-${d.getUTCDate()}-${d.getUTCFullYear()}`;}
+
+let results=[],sortKey="total";
+const SORTS=[["total","예상 총이익"],["profit","개당 이익"],["roi","이익률"],["daily","거래량"],["age","최신순"]];
+function drawSort(){
+  $("sortbar").innerHTML=results.length?SORTS.map(([k,t])=>`<button data-k="${k}" class="${k===sortKey?"on":""}">${t}</button>`).join(""):"";
+}
+$("sortbar").addEventListener("click",e=>{const k=e.target.dataset?.k;if(!k)return;sortKey=k;
+  results.sort((a,b)=>k==="age"?a.age-b.age:(b[k]??-1e18)-(a[k]??-1e18));drawSort();drawList();});
+
+function drawList(){
+  if(!results.length){$("list").innerHTML="";return;}
+  $("list").innerHTML=results.slice(0,200).map(r=>`
+  <div class="card">
+    <div class="top"><div class="nm">${esc(r.name)}</div><div class="tot">${r.total?"+"+fmt(r.total):"+"+fmt(r.profit)+"/개"}</div></div>
+    <div class="route">${esc(CITIES[r.from]||r.from)} <b>${fmt(r.buy)}</b> → ${esc(CITIES[r.to]||r.to)} <b>${fmt(r.sell)}</b> · ${r.mode}</div>
+    <div class="grid">
+      <div>개당 순이익<span>${fmt(r.profit)}</span></div>
+      <div>이익률<span>${fmt(r.roi,1)}%</span></div>
+      <div>추천 수량<span>${fmt(r.qty)}</span></div>
+      <div>일 거래량<span>${fmt(r.daily)}</span></div>
+      <div>데이터<span class="${r.age>6?"old":""}">${fmt(r.age,1)}시간 전</span></div>
+      <div>ID<span style="font-size:12px;overflow-wrap:anywhere">${esc(r.id)}</span></div>
+    </div>
+  </div>`).join("");
+}
+
+$("go").addEventListener("click",async()=>{
+  save();
+  const st=$("status"); st.className="";
+  const {ids,labels}=resourceIds(picked("kind"),picked("tier").map(Number),picked("ench").map(Number));
+  for(let c of $("custom").value.split(",")){c=c.trim().toUpperCase(); if(c&&!ids.includes(c)) ids.push(c);}
+  const cities=picked("city");
+  if(!ids.length||cities.length<2){st.textContent="자원·티어를 고르고 도시를 2곳 이상 선택하세요.";return;}
+  const o={premium:$("premium").value==="1",mode:$("mode").value,budget:+$("budget").value||0,maxAge:+$("maxAge").value||12,minRoi:+$("minRoi").value||0};
+  const host=$("server").value, loc=encodeURIComponent(cities.join(","));
+  $("go").disabled=true;
+  try{
+    let prices=[],hist=[]; const parts=chunk(ids,40);
+    for(let i=0;i<parts.length;i++){
+      st.textContent=`시세 받는 중… (${i+1}/${parts.length})`;
+      prices=prices.concat(await getJSON(`${host}/api/v2/stats/prices/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1`));
+    }
+    try{
+      const from=mdy(new Date(Date.now()-7*864e5));
+      for(let i=0;i<parts.length;i++){
+        st.textContent=`거래량 받는 중… (${i+1}/${parts.length})`;
+        hist=hist.concat(await getJSON(`${host}/api/v2/stats/history/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1&time-scale=24&date=${from}`));
+      }
+    }catch(e){hist=[];}
+    results=findTrades(prices,dailyVolume(hist),o,labels); sortKey="total";
+    const t=new Date(); st.textContent=`이익 나는 교역 ${results.length}건 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${hist.length?"":" · 거래량 정보 없음"}`;
+    if(results.length) $("setBox").open=false;
+  }catch(e){
+    results=[]; st.className="err";
+    st.textContent="시세를 받지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도하세요. ("+e.message+")";
+  }
+  $("go").disabled=false; drawSort(); drawList();
+});
+}
+</script>
+</body>
+</html>
