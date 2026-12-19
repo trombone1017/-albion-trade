@@ -26,6 +26,10 @@ input[type=number],input[type=text],select{width:100%;font-size:16px;padding:11p
 .chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#0f1815;font-size:14px;cursor:pointer;user-select:none}
 .chips input{display:none}
 .chips label:has(input:checked){background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
+.tabs button.on{background:var(--gold);color:#1b1404}
+body:not(.refine) .onlyR{display:none}body.refine .onlyT{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 button{font:inherit}
 #go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1404;font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
@@ -57,6 +61,7 @@ button{font:inherit}
 <main>
 <h1>알비온 교역 계산기</h1>
 <p class="sub">싸게 사서 비싸게 팔 도시를 찾아줍니다. 시세: Albion Online Data Project</p>
+<div class="tabs" id="tabs"><button data-m="trade">운송 교역</button><button data-m="refine">가공 후 판매</button></div>
 
 <details id="setBox" open>
 <summary>설정</summary>
@@ -83,10 +88,16 @@ button{font:inherit}
     <div><label class="f" for="maxAge">최대 데이터 나이 (시간)</label><input id="maxAge" type="number" inputmode="numeric" value="12"></div>
     <div><label class="f" for="minRoi">최소 이익률 (%)</label><input id="minRoi" type="number" inputmode="numeric" value="5"></div>
   </div>
-  <div class="row">
+  <div class="row onlyT">
     <div><label class="f" for="capacity">적재 한도 (kg, 0=무시)</label><input id="capacity" type="number" inputmode="numeric" value="0"></div>
     <div></div>
   </div>
+  <div class="row onlyR">
+    <div><label class="f" for="focus">집중(포커스) 사용</label>
+      <select id="focus"><option value="0">안 씀</option><option value="1">사용</option></select></div>
+    <div><label class="f" for="fee">제작소 수수료 (영양 100당)</label><input id="fee" type="number" inputmode="numeric" value="300"></div>
+  </div>
+  <p class="note onlyR" style="margin:8px 0 0">가공은 자원마다 보너스 도시에서 한다고 계산해요 (판자 포트 스털링, 금속괴 테트포드, 가죽 마틀록, 천 림허스트, 석재 브리지워치). 자원 종류는 원목을 골라도 판자로 계산합니다. 수수료는 게임 제작소에 표시된 값으로 바꿔주세요.</p>
 
   <label class="f">자원 종류</label>
   <div class="chips" id="kinds"></div>
@@ -140,6 +151,50 @@ function dailyVolume(hist){
     const w=d.reduce((s,x)=>s+(x.avg_price||0)*(x.item_count||0),0);
     v[h.item_id+"|"+h.location]={n:n/d.length,avg:n?w/n:null}; }
   return v;
+}
+const BONUS={PLANKS:"Fort Sterling",METALBAR:"Thetford",LEATHER:"Martlock",CLOTH:"Lymhurst",STONEBLOCK:"Bridgewatch"};
+const RAW2REF={WOOD:"PLANKS",ORE:"METALBAR",HIDE:"LEATHER",FIBER:"CLOTH",ROCK:"STONEBLOCK"};
+// 반환율: 왕립 도시 기본 보너스 18% + 특화 40% (+ 집중 59%), 반환율 = 1 - 1/(1+보너스)
+const RRR={normal:1-1/1.18,bonus:1-1/1.58,normalF:1-1/1.77,bonusF:1-1/2.17};
+function findRefines(prices,vol,o,recipes,now=Date.now()){
+  const tax=o.premium?0.04:0.08,P={},out=[];
+  for(const p of prices)(P[p.item_id]??={})[p.city]=p;
+  const cheapest=id=>{let best=null;
+    for(const [c,p] of Object.entries(P[id]||{})){ if(c===BM) continue;
+      const pr=p.sell_price_min||0, ag=ageH(parseDate(p.sell_price_min_date),now);
+      if(pr>0&&ag!==null&&ag<=o.maxAge&&(!best||pr<best.price)) best={city:c,price:pr,age:ag}; }
+    return best;};
+  for(const id of o.targets){
+    const rec=recipes[id]; if(!rec||!rec.r) continue;
+    const kind=id.replace(/^T\d_/,"").replace(/_LEVEL\d.*$/,"").replace(/@.*/,"");
+    const refCity=BONUS[kind]; const rrr=o.focus?RRR.bonusF:RRR.bonus;
+    const mats=rec.r.map(([mid,n])=>({id:mid,n,best:cheapest(mid)}));
+    if(mats.some(m=>!m.best)) continue;
+    const matCost=mats.reduce((s,m)=>s+m.n*m.best.price,0);
+    const fee=(rec.v||0)*0.1125*(o.fee||0)/100;
+    const cost=matCost*(1-rrr)+fee;
+    let best=null;
+    for(const [b,pb] of Object.entries(P[id]||{})){ if(b===BM) continue;
+      let sell,sa,net,mode;
+      if(o.mode==="instant"){ sell=pb.buy_price_max||0; sa=ageH(parseDate(pb.buy_price_max_date),now); net=sell*(1-tax); mode="즉시판매"; }
+      else { sell=pb.sell_price_min||0; sa=ageH(parseDate(pb.sell_price_min_date),now); net=sell*(1-tax-SETUP); mode="판매주문"; }
+      if(sell<=0||sa===null||sa>o.maxAge) continue;
+      if(!best||net>best.net) best={b,sell,sa,net,mode};
+    }
+    if(!best) continue;
+    const profit=best.net-cost, roi=profit/cost*100;
+    if(profit<=0||roi<o.minRoi) continue;
+    const v=vol[id+"|"+best.b]; const daily=v?v.n:null;
+    const lim=[]; if(daily!==null) lim.push(Math.floor(daily)); if(o.budget>0) lim.push(Math.floor(o.budget/cost));
+    const qty=lim.length?Math.min(...lim):null;
+    const avg7=v?.avg||null, spike=avg7?(best.sell/avg7-1)*100:null;
+    const matW=o.weightOf?mats.reduce((s,m)=>s+m.n*(o.weightOf(m.id)||0),0):null;
+    out.push({type:"refine",id,name:id,mats,refCity,rrr,fee,matCost,cost,to:best.b,sell:best.sell,mode:best.mode,
+      profit,roi,daily,qty,total:qty?profit*qty:null,age:Math.max(best.sa,...mats.map(m=>m.best.age)),
+      avg7,spike,matW,perKg:null,zone:ZONE[best.b]||""});
+  }
+  out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
+  return out;
 }
 function findTrades(prices,vol,o,labels,now=Date.now()){
   const tax=o.premium?0.04:0.08,by={},out=[];
@@ -198,17 +253,25 @@ function findByName(q){
   if(ex.length) return ex;
   return Object.keys(ITEMS).filter(k=>ITEMS[k][0].includes(q)).slice(0,30);
 }
+let RECIPES={};
+const recipesReady=fetch("recipes.json").then(r=>r.ok?r.json():{}).then(d=>{RECIPES=d}).catch(()=>{});
+let tab="trade";
+function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");
+  for(const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on",b.dataset.m===t);
+  $("go").textContent=t==="refine"?"가공 수익 찾기":"이익 찾기";
+  results=[];drawSort();drawList();$("status").textContent="";}
 let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER","CLOTH"],"kind");
 chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
 chips("enchs",[0,1,2,3,4].map(e=>[e,"."+e]),saved.enchs||["0","1"],"ench");
 chips("cities",Object.entries(CITIES),saved.cities||Object.keys(CITIES),"city");
-for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom"]) if(saved[k]!==undefined) $(k).value=saved[k];
+for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) if(saved[k]!==undefined) $(k).value=saved[k];
 
 const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
 function save(){
   const s={kinds:picked("kind"),tiers:picked("tier"),enchs:picked("ench"),cities:picked("city")};
-  for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom"]) s[k]=$(k).value;
+  for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) s[k]=$(k).value;
+  s.tab=tab;
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
 }
 document.addEventListener("change",save);
@@ -225,9 +288,30 @@ function drawSort(){
 $("sortbar").addEventListener("click",e=>{const k=e.target.dataset?.k;if(!k)return;sortKey=k;
   results.sort((a,b)=>k==="age"?a.age-b.age:(b[k]??-1e18)-(a[k]??-1e18));drawSort();drawList();});
 
+const cityK=c=>esc(CITIES[c]||c);
+function spikeLine(r){return r.avg7?`판매지 7일 평균가 ${fmt(r.avg7)} <span class="${r.spike>30?"warn":""}">(현재 ${r.spike>=0?"+":""}${fmt(r.spike,0)}%${r.spike>30?" · 일시적 급등 주의":""})</span>`:"판매지 7일 평균가 정보 없음";}
+function refineCard(r){return `
+  <div class="card">
+    <div class="top"><div class="nm">${esc(r.name)}</div><div class="tot">${r.total?"+"+fmt(r.total):"+"+fmt(r.profit)+"/개"}</div></div>
+    <div class="route">${r.mats.map(m=>`${esc(nameOf(m.id))} ×${m.n} <b>${fmt(m.best.price)}</b> @${cityK(m.best.city)}`).join("<br>")}</div>
+    <div class="route">→ 가공 ${cityK(r.refCity)} (반환율 ${fmt(r.rrr*100,1)}%) → 판매 ${cityK(r.to)} <b>${fmt(r.sell)}</b> · ${r.mode}${r.zone?`<span class="badge">${r.zone}</span>`:""}</div>
+    <div class="grid">
+      <div>개당 원가<span>${fmt(r.cost)}</span></div>
+      <div>개당 순이익<span>${fmt(r.profit)}</span></div>
+      <div>이익률<span>${fmt(r.roi,1)}%</span></div>
+      <div>추천 수량<span>${fmt(r.qty)}</span></div>
+      <div>일 거래량<span>${fmt(r.daily)}</span></div>
+      <div>데이터<span class="${r.age>6?"old":""}">${fmt(r.age,1)}시간 전</span></div>
+    </div>
+    <div class="be">
+      원가 = 재료 ${fmt(r.matCost)} × (1 − 반환율) + 수수료 ${fmt(r.fee)}<br>
+      ${r.matW?`가공 1개당 재료 무게 ${fmt(r.matW,1)}kg (반환분 제외 전)<br>`:""}
+      ${spikeLine(r)}
+    </div>
+  </div>`;}
 function drawList(){
   if(!results.length){$("list").innerHTML="";return;}
-  $("list").innerHTML=results.slice(0,200).map(r=>`
+  $("list").innerHTML=results.slice(0,200).map(r=>r.type==="refine"?refineCard(r):`
   <div class="card">
     <div class="top"><div class="nm">${esc(r.name)}</div><div class="tot">${r.total?"+"+fmt(r.total):"+"+fmt(r.profit)+"/개"}</div></div>
     <div class="route">${esc(CITIES[r.from]||r.from)} <b>${fmt(r.buy)}</b> → ${esc(CITIES[r.to]||r.to)} <b>${fmt(r.sell)}</b> · ${r.mode}${r.zone?`<span class="badge">${r.zone}</span>`:""}</div>
@@ -242,16 +326,20 @@ function drawList(){
     <div class="be">
       손익분기 구매가 <b>${fmt(r.breakEven)}</b> · 이익률 ${fmt(+$("minRoi").value||0)}% 유지 <b>${fmt(r.target)}</b> 까지<br>
       ${r.dump!==null?`안 팔릴 때 즉시판매: 개당 <span class="${r.dump<0?"warn":""}">${r.dump>=0?"+":""}${fmt(r.dump)}</span><br>`:""}
-      ${r.avg7?`도착지 7일 평균가 ${fmt(r.avg7)} <span class="${r.spike>30?"warn":""}">(현재 ${r.spike>=0?"+":""}${fmt(r.spike,0)}%${r.spike>30?" · 일시적 급등 주의":""})</span>`:"도착지 7일 평균가 정보 없음"}
+      ${spikeLine(r)}
     </div>
   </div>`).join("");
 }
 
+$("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(m);save();}});
+setTab(saved.tab==="refine"?"refine":"trade");
 $("go").addEventListener("click",async()=>{
   save();
   const st=$("status"); st.className="";
-  const {ids,labels}=resourceIds(picked("kind"),picked("tier").map(Number),picked("ench").map(Number));
-  await itemsReady;
+  let kinds=picked("kind");
+  if(tab==="refine") kinds=[...new Set(kinds.map(k=>RAW2REF[k]||k))];
+  const {ids,labels}=resourceIds(kinds,picked("tier").map(Number),picked("ench").map(Number));
+  await itemsReady; await recipesReady;
   const missing=[];
   for(let c of $("custom").value.split(",")){
     c=c.trim(); if(!c) continue;
@@ -261,7 +349,14 @@ $("go").addEventListener("click",async()=>{
   }
   const cities=picked("city");
   if(!ids.length||cities.length<2){st.textContent="자원·티어를 고르고 도시를 2곳 이상 선택하세요.";return;}
-  const o={weightOf,capacity:+$("capacity").value||0,premium:$("premium").value==="1",mode:$("mode").value,budget:+$("budget").value||0,maxAge:+$("maxAge").value||12,minRoi:+$("minRoi").value||0};
+  let targets=[];
+  if(tab==="refine"){
+    targets=ids.filter(i=>RECIPES[i]?.r);
+    if(!targets.length){st.textContent="가공할 수 있는 자원을 고르세요 (판자·금속괴·가죽·천·석재 또는 그 원자재).";return;}
+    for(const t of targets) for(const [m] of RECIPES[t].r) if(!ids.includes(m)) ids.push(m);
+    for(const c of Object.values(BONUS)) if(!cities.includes(c)) cities.push(c);
+  }
+  const o={targets,focus:$("focus").value==="1",fee:+$("fee").value||0,weightOf,capacity:+$("capacity").value||0,premium:$("premium").value==="1",mode:$("mode").value,budget:+$("budget").value||0,maxAge:+$("maxAge").value||12,minRoi:+$("minRoi").value||0};
   const host=$("server").value, loc=encodeURIComponent(cities.join(","));
   $("go").disabled=true;
   try{
@@ -277,9 +372,10 @@ $("go").addEventListener("click",async()=>{
         hist=hist.concat(await getJSON(`${host}/api/v2/stats/history/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1&time-scale=24&date=${from}`));
       }
     }catch(e){hist=[];}
-    results=findTrades(prices,dailyVolume(hist),o,labels); sortKey="total";
+    const vol=dailyVolume(hist);
+    results=tab==="refine"?findRefines(prices,vol,o,RECIPES):findTrades(prices,vol,o,labels); sortKey="total";
     for(const r of results) r.name=nameOf(r.id,r.name);
-    const t=new Date(); st.textContent=`이익 나는 교역 ${results.length}건 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${hist.length?"":" · 거래량 정보 없음"}${missing.length?" · 못 찾은 이름: "+missing.join(", "):""}`;
+    const t=new Date(); st.textContent=`이익 나는 ${tab==="refine"?"가공":"교역"} ${results.length}건 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${hist.length?"":" · 거래량 정보 없음"}${missing.length?" · 못 찾은 이름: "+missing.join(", "):""}`;
     if(results.length) $("setBox").open=false;
   }catch(e){
     results=[]; st.className="err";
