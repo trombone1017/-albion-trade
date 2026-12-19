@@ -118,7 +118,7 @@ button{font:inherit}
 <div class="sortbar" id="sortbar"></div>
 <div id="list"></div>
 
-<p class="note"><b>손익분기 구매가</b>: 게임에서 시장 주문을 싼 것부터 살 때, 이 가격을 넘으면 손해예요. 이익률 유지 가격까지만 사면 설정한 최소 이익률이 지켜집니다.<br>
+<p class="note onlyT"><b>손익분기 구매가</b>: 게임에서 시장 주문을 싼 것부터 살 때, 이 가격을 넘으면 손해예요. 이익률 유지 가격까지만 사면 설정한 최소 이익률이 지켜집니다.<br>
 <b>안 팔릴 때 즉시판매</b>: 판매 주문이 안 나가서 도착 도시 구매 주문에 바로 넘길 때의 개당 이익이에요. 빨간 마이너스면 못 팔면 손해 보는 거래입니다.<br>
 <b>7일 평균가</b>: 현재 판매가가 평균보다 30% 넘게 높으면 잠깐 튄 가격일 수 있어요.<br>
 <b>레드존 경유</b>: 칼리온·블랙마켓은 레드존을 지나야 해서 털릴 위험이 있어요.</p>
@@ -191,7 +191,7 @@ function findRefines(prices,vol,o,recipes,now=Date.now()){
     const matW=o.weightOf?mats.reduce((s,m)=>s+m.n*(o.weightOf(m.id)||0),0):null;
     out.push({type:"refine",id,name:id,mats,refCity,rrr,fee,matCost,cost,to:best.b,sell:best.sell,mode:best.mode,
       profit,roi,daily,qty,total:qty?profit*qty:null,age:Math.max(best.sa,...mats.map(m=>m.best.age)),
-      avg7,spike,matW,perKg:null,zone:ZONE[best.b]||""});
+      avg7,spike,matW,perKg:null,zone:ZONE[best.b]||mats.map(m=>ZONE[m.best.city]).find(Boolean)||""});
   }
   out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
   return out;
