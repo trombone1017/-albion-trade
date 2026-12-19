@@ -60,7 +60,7 @@ button{font:inherit}
 <body>
 <main>
 <h1>알비온 교역 계산기</h1>
-<p class="sub">싸게 사서 비싸게 팔 도시를 찾아줍니다. 시세: Albion Online Data Project</p>
+<p class="sub">사서 즉시 판매로 남는 이익을 찾아줍니다. 시세: Albion Online Data Project</p>
 <div class="tabs" id="tabs"><button data-m="trade">운송 교역</button><button data-m="refine">가공 후 판매</button></div>
 
 <details id="setBox" open>
@@ -75,7 +75,6 @@ button{font:inherit}
       </select></div>
     <div><label class="f" for="mode">판매 방식</label>
       <select id="mode">
-        <option value="order">판매 주문 걸기</option>
         <option value="instant">즉시 판매</option>
       </select></div>
   </div>
@@ -119,7 +118,7 @@ button{font:inherit}
 <div id="list"></div>
 
 <p class="note onlyT"><b>손익분기 구매가</b>: 게임에서 시장 주문을 싼 것부터 살 때, 이 가격을 넘으면 손해예요. 이익률 유지 가격까지만 사면 설정한 최소 이익률이 지켜집니다.<br>
-<b>안 팔릴 때 즉시판매</b>: 판매 주문이 안 나가서 도착 도시 구매 주문에 바로 넘길 때의 개당 이익이에요. 빨간 마이너스면 못 팔면 손해 보는 거래입니다.<br>
+<b>즉시 판매 기준</b>: 모든 이익은 판매 도시의 최고 구매요청에 바로 넘기는 가격으로 계산해요. 기다릴 필요 없이 바로 현금화되는 이익입니다.<br>
 <b>7일 평균가</b>: 현재 판매가가 평균보다 30% 넘게 높으면 잠깐 튄 가격일 수 있어요.<br>
 <b>레드존 경유</b>: 칼리온·블랙마켓은 레드존을 지나야 해서 털릴 위험이 있어요.</p>
 <p class="note">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량·예산·적재 한도 중 가장 작은 값입니다. 아이템 이름과 무게는 게임 데이터(ao-bin-dumps)에서 가져왔어요.</p>
@@ -265,12 +264,12 @@ chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER
 chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
 chips("enchs",[0,1,2,3,4].map(e=>[e,"."+e]),saved.enchs||["0","1"],"ench");
 chips("cities",Object.entries(CITIES),saved.cities||Object.keys(CITIES),"city");
-for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) if(saved[k]!==undefined) $(k).value=saved[k];
+for(const k of ["server","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) if(saved[k]!==undefined) $(k).value=saved[k];
 
 const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
 function save(){
   const s={kinds:picked("kind"),tiers:picked("tier"),enchs:picked("ench"),cities:picked("city")};
-  for(const k of ["server","mode","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) s[k]=$(k).value;
+  for(const k of ["server","budget","premium","maxAge","minRoi","capacity","custom","focus","fee"]) s[k]=$(k).value;
   s.tab=tab;
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
 }
@@ -325,7 +324,6 @@ function drawList(){
     </div>
     <div class="be">
       손익분기 구매가 <b>${fmt(r.breakEven)}</b> · 이익률 ${fmt(+$("minRoi").value||0)}% 유지 <b>${fmt(r.target)}</b> 까지<br>
-      ${r.dump!==null?`안 팔릴 때 즉시판매: 개당 <span class="${r.dump<0?"warn":""}">${r.dump>=0?"+":""}${fmt(r.dump)}</span><br>`:""}
       ${spikeLine(r)}
     </div>
   </div>`).join("");
