@@ -98,6 +98,8 @@ button{font:inherit}
     <div class="row">
       <div><label class="f" for="pMode">판매 방식</label>
         <select id="pMode"><option value="instant">즉시 판매 (구매요청에 바로 넘김)</option><option value="order">판매 주문 (등록 후 기다림)</option></select></div>
+      <div><label class="f" for="pItems">살펴볼 품목</label>
+        <select id="pItems"><option value="all">자원 + 도시 망토 + 보물</option><option value="res">자원만</option><option value="lux">도시 망토 + 보물만</option></select></div>
     </div>
     <div class="row">
       <div><label class="f" for="pRisk">위험 지역</label>
@@ -112,7 +114,7 @@ button{font:inherit}
   <p class="note"><b>실거래 기준</b>: 판매가는 지금 걸린 가격과 최근 7일 실제로 팔린 평균가 중 낮은 쪽, 구매가는 지금 최저가와 실거래 평균의 90% 중 높은 쪽으로 잡아요. 잠깐 튄 가격이나 금방 동날 싼 매물로 부풀린 이익은 나오지 않습니다.<br>
   <b>즉시 판매</b>: 판매 도시 구매요청에 바로 넘겨요. 세금만 내고 바로 끝나지만 값이 낮아요.<br>
   <b>판매 주문</b>: 판매 도시에 주문을 걸어 기다려요. 세금에 등록수수료 2.5%가 더 붙지만 값이 높아서 이익이 보통 더 커요. 대신 다 팔릴 때까지 시간이 걸려요.<br>
-  원자재·정제 자원 T4~T8 전체(마법부여 포함)를 살펴서 가장 많이 남는 짐 목록을 짜요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
+  원자재·정제 자원 T4~T8 전체와 도시 망토(T4~T8, 마법부여 포함), 보물(트로피)을 살펴서 가장 많이 남는 짐 목록을 짜요. 망토는 일반 품질 시세 기준이에요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
   <b>사는 법</b>: 품목마다 "이 가격까지"보다 싼 판매 주문부터 정해진 수량만큼 사세요. 그 가격을 넘으면 그 품목은 거기서 멈추면 이익이 지켜집니다.</p>
 </section>
 
@@ -432,7 +434,12 @@ $("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(
 setTab("plan");
 
 // ---------- 1회 운송 계획 ----------
-const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium","pMode"];
+const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium","pMode","pItems"];
+// 도시 망토(T4~T8, 마법부여 포함)와 보물(트로피) ID
+const CAPE_CITIES=["BRIDGEWATCH","MARTLOCK","THETFORD","FORTSTERLING","LYMHURST","CAERLEON","BRECILIEN"];
+const LUX_IDS=[];
+for(const c of CAPE_CITIES) for(let t=4;t<=8;t++) for(let e=0;e<=4;e++) LUX_IDS.push(`T${t}_CAPEITEM_FW_${c}`+(e?`@${e}`:""));
+for(const k of ["KNOWLEDGE","SILVERWARE","DECORATIVE","CEREMONIAL","TRIBAL","RITUAL","AVALON"]) for(let r=1;r<=3;r++) LUX_IDS.push(`TREASURE_${k}_RARITY${r}`);
 for(const k of PK) if(saved[k]!==undefined) $(k).value=saved[k];
 function savePlan(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k of PK) s[k]=$(k).value;s.tab=tab;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 for(const k of PK) $(k).addEventListener("change",savePlan);
@@ -451,6 +458,7 @@ function drawPlans(){
       <div>시세<span class="${p.age>3?"old":""}">${fmt(p.age,1)}시간 내</span></div>
     </div>
     ${p.items.map(x=>`<div class="it"><div class="n">${esc(nameOf(x.id))} · ${fmt(x.q)}개</div>
+      ${/CAPEITEM|TREASURE/.test(x.id)?`<div class="d">${/TREASURE/.test(x.id)?"보물":"도시 망토"}</div>`:""}
       <div class="d">구매 <b>${fmt(x.buy)}</b> 기준 (이 가격까지 OK <b>${fmt(x.maxBuy)}</b>) → ${p.mode==="order"?"판매 주문":"즉시 판매"} <b>${fmt(x.sell)}</b></div>
       <div class="d">개당: ${fmt(x.sell)} − 세금 ${fmt(x.taxAmt)}${x.feeAmt?` − 등록수수료 ${fmt(x.feeAmt)}`:""} − 구매 ${fmt(x.buy)} = <b>+${fmt(x.profit)}</b> · 합계 +${fmt(x.gain)}</div>
       <div class="d">판매지 실거래 평균 ${fmt(x.avgB)} (현재 ${p.mode==="order"?"최저 판매가":"최고 구매요청"} ${fmt(x.listed)}) · 하루 ${fmt(x.vb)}개 거래, 내 물량은 ${fmt(x.q/x.vb*100,1)}%</div></div>`).join("")}
@@ -462,7 +470,8 @@ $("pList").addEventListener("click",async e=>{const i=e.target.dataset?.i;if(i==
 $("pGo").addEventListener("click",async()=>{
   savePlan(); const st=$("pStatus"); st.className="stat";
   await itemsReady;
-  const ids=resourceIds(RES.map(r=>r[0]),[4,5,6,7,8],[0,1,2,3,4]).ids;
+  const scope=$("pItems").value;
+  const ids=[...(scope!=="lux"?resourceIds(RES.map(r=>r[0]),[4,5,6,7,8],[0,1,2,3,4]).ids:[]),...(scope!=="res"?LUX_IDS:[])];
   const host=$("pServer").value, risk=$("pRisk").value==="1";
   const cities=risk?Object.keys(CITIES):["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"];
   const loc=encodeURIComponent(cities.join(","));
