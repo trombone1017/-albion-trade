@@ -96,6 +96,10 @@ button{font:inherit}
         <select id="pShare"><option value="0.05">하루 거래량의 5%</option><option value="0.1" selected>하루 거래량의 10%</option><option value="0.25">하루 거래량의 25%</option></select></div>
     </div>
     <div class="row">
+      <div><label class="f" for="pMode">판매 방식</label>
+        <select id="pMode"><option value="instant">즉시 판매 (구매요청에 바로 넘김)</option><option value="order">판매 주문 (등록 후 기다림)</option></select></div>
+    </div>
+    <div class="row">
       <div><label class="f" for="pRisk">위험 지역</label>
         <select id="pRisk"><option value="0">왕립 도시끼리만</option><option value="1">칼리온·브레실리엔·블랙마켓 포함</option></select></div>
       <div><label class="f" for="pPremium">프리미엄</label>
@@ -105,7 +109,10 @@ button{font:inherit}
   <button id="pGo" class="go">운송 계획 짜기</button>
   <div id="pStatus" class="stat"></div>
   <div id="pList"></div>
-  <p class="note">원자재·정제 자원 T4~T8 전체(마법부여 포함)를 살펴서, 한 도시에서 사서 다른 도시 구매요청에 바로 넘기는(즉시 판매) 기준으로 가장 많이 남는 짐 목록을 짜요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
+  <p class="note"><b>실거래 기준</b>: 판매가는 지금 걸린 가격과 최근 7일 실제로 팔린 평균가 중 낮은 쪽, 구매가는 지금 최저가와 실거래 평균의 90% 중 높은 쪽으로 잡아요. 잠깐 튄 가격이나 금방 동날 싼 매물로 부풀린 이익은 나오지 않습니다.<br>
+  <b>즉시 판매</b>: 판매 도시 구매요청에 바로 넘겨요. 세금만 내고 바로 끝나지만 값이 낮아요.<br>
+  <b>판매 주문</b>: 판매 도시에 주문을 걸어 기다려요. 세금에 등록수수료 2.5%가 더 붙지만 값이 높아서 이익이 보통 더 커요. 대신 다 팔릴 때까지 시간이 걸려요.<br>
+  원자재·정제 자원 T4~T8 전체(마법부여 포함)를 살펴서 가장 많이 남는 짐 목록을 짜요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
   <b>사는 법</b>: 품목마다 "이 가격까지"보다 싼 판매 주문부터 정해진 수량만큼 사세요. 그 가격을 넘으면 그 품목은 거기서 멈추면 이익이 지켜집니다.</p>
 </section>
 
@@ -255,15 +262,23 @@ function planTrips(prices,vol,o,now=Date.now()){
       const cand=[];
       for(const [id,cs] of Object.entries(P)){
         const pa=cs[a],pb=cs[b]; if(!pa||!pb) continue;
-        const buy=pa.sell_price_min||0, ba=ageH(parseDate(pa.sell_price_min_date),now);
-        const sell=pb.buy_price_max||0, sa=ageH(parseDate(pb.buy_price_max_date),now);
-        if(buy<=0||sell<=0||ba===null||sa===null||ba>o.maxAge||sa>o.maxAge) continue;
-        const net=sell*(1-tax), profit=net-buy; if(profit<=0||profit/buy*100<o.minRoi) continue;
-        const va=vol[id+"|"+a]?.n, vb=vol[id+"|"+b]?.n; if(!vb) continue;
+        // 실거래(최근 7일 실제 체결) 기준으로 보수적으로 잡는다
+        const ha=vol[id+"|"+a], hb=vol[id+"|"+b]; if(!hb||!hb.avg) continue;
+        const cur=pa.sell_price_min||0, ba=ageH(parseDate(pa.sell_price_min_date),now);
+        if(cur<=0||ba===null||ba>o.maxAge) continue;
+        const buy=Math.max(cur,ha?.avg?Math.round(ha.avg*0.9):0); // 지금 최저가가 실거래보다 너무 싸면 금방 동나므로 실거래 90% 아래로는 안 잡음
+        let listed,sa;
+        if(o.mode==="order"){ listed=pb.sell_price_min||0; sa=ageH(parseDate(pb.sell_price_min_date),now); }
+        else { listed=pb.buy_price_max||0; sa=ageH(parseDate(pb.buy_price_max_date),now); }
+        if(listed<=0||sa===null||sa>o.maxAge) continue;
+        const sell=Math.min(listed,Math.round(hb.avg)); // 실제로 팔린 평균가보다 높게는 안 잡음
+        const taxAmt=sell*tax, feeAmt=o.mode==="order"?sell*SETUP:0;
+        const net=sell-taxAmt-feeAmt, profit=net-buy; if(profit<=0||profit/buy*100<o.minRoi) continue;
+        const va=ha?.n, vb=hb.n;
         const maxQ=Math.floor(Math.min(vb,va??vb)*o.share); if(maxQ<1) continue;
         const w=o.weightOf(id); if(o.cap>0&&!w) continue;
         const score=profit/((o.cap>0?w/o.cap:0)+(o.budget>0?buy/o.budget:0)||1);
-        cand.push({id,buy,sell,profit,maxBuy:Math.floor(net/(1+Math.max(o.minRoi,0)/100)),w:w||0,maxQ,score,age:Math.max(ba,sa)});
+        cand.push({id,buy,cur,sell,listed,avgB:Math.round(hb.avg),taxAmt,feeAmt,vb,profit,maxBuy:Math.floor(net/(1+Math.max(o.minRoi,0)/100)),w:w||0,maxQ,score,age:Math.max(ba,sa)});
       }
       cand.sort((x,y)=>y.score-x.score);
       let money=o.budget>0?o.budget:Infinity, room=o.cap>0?o.cap:Infinity; const items=[];
@@ -275,7 +290,7 @@ function planTrips(prices,vol,o,now=Date.now()){
       }
       if(!items.length) continue;
       const cost=items.reduce((s,x)=>s+x.cost,0),gain=items.reduce((s,x)=>s+x.gain,0),weight=items.reduce((s,x)=>s+x.weight,0);
-      plans.push({from:a,to:b,items:items.sort((x,y)=>y.gain-x.gain),cost,gain,weight,roi:gain/cost*100,age:Math.max(...items.map(x=>x.age)),zone:ZONE[a]||ZONE[b]||""});
+      plans.push({mode:o.mode,from:a,to:b,items:items.sort((x,y)=>y.gain-x.gain),cost,gain,weight,roi:gain/cost*100,age:Math.max(...items.map(x=>x.age)),zone:ZONE[a]||ZONE[b]||""});
     }}
   return plans.sort((x,y)=>y.gain-x.gain);
 }
@@ -417,12 +432,12 @@ $("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(
 setTab("plan");
 
 // ---------- 1회 운송 계획 ----------
-const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium"];
+const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium","pMode"];
 for(const k of PK) if(saved[k]!==undefined) $(k).value=saved[k];
 function savePlan(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k of PK) s[k]=$(k).value;s.tab=tab;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 for(const k of PK) $(k).addEventListener("change",savePlan);
 let plans=[];
-function planText(p){return `${CITIES[p.from]} → ${CITIES[p.to]} (예상 이익 ${fmt(p.gain)})\n`+p.items.map(x=>`- ${nameOf(x.id)} ${fmt(x.q)}개, ${fmt(x.maxBuy)} 이하로 구매 → ${fmt(x.sell)}에 즉시판매`).join("\n");}
+function planText(p){return `${CITIES[p.from]} → ${CITIES[p.to]} (예상 이익 ${fmt(p.gain)})\n`+p.items.map(x=>`- ${nameOf(x.id)} ${fmt(x.q)}개, ${fmt(x.maxBuy)} 이하로 구매 → ${fmt(x.sell)}에 ${p.mode==="order"?"판매 주문":"즉시 판매"}`).join("\n");}
 function drawPlans(){
   $("pList").innerHTML=plans.slice(0,5).map((p,i)=>`
   <div class="card plan">
@@ -436,7 +451,9 @@ function drawPlans(){
       <div>시세<span class="${p.age>3?"old":""}">${fmt(p.age,1)}시간 내</span></div>
     </div>
     ${p.items.map(x=>`<div class="it"><div class="n">${esc(nameOf(x.id))} · ${fmt(x.q)}개</div>
-      <div class="d">이 가격까지 구매 <b>${fmt(x.maxBuy)}</b> (지금 최저 ${fmt(x.buy)}) → 즉시판매 ${fmt(x.sell)} · 이익 +${fmt(x.gain)}</div></div>`).join("")}
+      <div class="d">구매 <b>${fmt(x.buy)}</b> 기준 (이 가격까지 OK <b>${fmt(x.maxBuy)}</b>) → ${p.mode==="order"?"판매 주문":"즉시 판매"} <b>${fmt(x.sell)}</b></div>
+      <div class="d">개당: ${fmt(x.sell)} − 세금 ${fmt(x.taxAmt)}${x.feeAmt?` − 등록수수료 ${fmt(x.feeAmt)}`:""} − 구매 ${fmt(x.buy)} = <b>+${fmt(x.profit)}</b> · 합계 +${fmt(x.gain)}</div>
+      <div class="d">판매지 실거래 평균 ${fmt(x.avgB)} (현재 ${p.mode==="order"?"최저 판매가":"최고 구매요청"} ${fmt(x.listed)}) · 하루 ${fmt(x.vb)}개 거래, 내 물량은 ${fmt(x.q/x.vb*100,1)}%</div></div>`).join("")}
     <button class="copy" data-i="${i}">구매 목록 복사</button>
   </div>`).join("");
 }
@@ -449,7 +466,7 @@ $("pGo").addEventListener("click",async()=>{
   const host=$("pServer").value, risk=$("pRisk").value==="1";
   const cities=risk?Object.keys(CITIES):["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"];
   const loc=encodeURIComponent(cities.join(","));
-  const o={budget:+$("pBudget").value||0,cap:+$("pCap").value||0,share:+$("pShare").value,maxAge:+$("pAge").value,minRoi:3,
+  const o={mode:$("pMode").value,budget:+$("pBudget").value||0,cap:+$("pCap").value||0,share:+$("pShare").value,maxAge:+$("pAge").value,minRoi:3,
     premium:$("pPremium").value==="1",start:$("pStart").value,risk,weightOf};
   $("pGo").disabled=true;
   try{
