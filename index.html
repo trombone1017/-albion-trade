@@ -346,7 +346,7 @@ function chips(el,items,checked,name){
 let ITEMS={};
 const itemsReady=fetch("items-ko.json").then(r=>r.ok?r.json():{}).then(d=>{ITEMS=d}).catch(()=>{});
 function tierOf(id){const t=id.match(/^T(\d)/),e=id.match(/@(\d)/);return t?`T${t[1]}.${e?e[1]:0}`:"";}
-function nameOf(id,fallback){const n=ITEMS[id]?.[0];return n?`${n} (${tierOf(id)})`:(fallback||id);}
+function nameOf(id,fallback){const n=ITEMS[id]?.[0],t=tierOf(id);return n?(t?`${n} (${t})`:n):(fallback||id);}
 const weightOf=id=>ITEMS[id]?.[1]??null;
 function findByName(q){
   const ex=Object.keys(ITEMS).filter(k=>ITEMS[k][0]===q);
