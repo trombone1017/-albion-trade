@@ -284,7 +284,7 @@ function planTrips(prices,vol,o,now=Date.now()){
       let money=o.budget>0?o.budget:Infinity, room=o.cap>0?o.cap:Infinity; const items=[];
       for(const c of cand){
         let q=Math.min(c.maxQ,Math.floor(money/c.buy),c.w?Math.floor(room/c.w):Infinity);
-        if(q<1) continue;
+        if(q<1||q*c.profit<10000) continue; // 1만 은화도 안 남는 자투리 품목은 빼서 목록을 짧게
         money-=q*c.buy; room-=q*c.w; items.push({...c,q,cost:q*c.buy,gain:q*c.profit,weight:q*c.w});
         if(money<1||room<0.1) break;
       }
