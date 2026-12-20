@@ -414,7 +414,7 @@ function drawList(){
 }
 
 $("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(m);save();}});
-setTab(["trade","refine"].includes(saved.tab)?saved.tab:"plan");
+setTab("plan");
 
 // ---------- 1회 운송 계획 ----------
 const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium"];
@@ -459,9 +459,11 @@ $("pGo").addEventListener("click",async()=>{
     const from=mdy(new Date(Date.now()-7*864e5));
     for(let i=0;i<parts.length;i++){ st.textContent=`거래량 받는 중… (${i+1}/${parts.length})`;
       hist=hist.concat(await getJSON(`${host}/api/v2/stats/history/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1&time-scale=24&date=${from}`)); }
-    plans=planTrips(prices,dailyVolume(hist),o);
+    // 정한 시간 안의 시세로 계획이 없으면 6시간, 12시간으로 넓혀 본다
+    const vol=dailyVolume(hist), want=o.maxAge; let used=want;
+    for(const a of [want,6,12].filter(a=>a>=want)){ used=a; plans=planTrips(prices,vol,{...o,maxAge:a}); if(plans.length) break; }
     const t=new Date();
-    st.textContent=plans.length?`가장 많이 남는 경로 ${Math.min(plans.length,5)}개 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${o.cap?"":" · 적재 무게를 넣으면 맘모스에 맞춰 짜요"}`
+    st.textContent=plans.length?`가장 많이 남는 경로 ${Math.min(plans.length,5)}개 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${used>want?` · ${want}시간 이내 시세로는 없어서 ${used}시간 이내로 넓혔어요`:""}${o.cap?"":" · 적재 무게를 넣으면 맘모스에 맞춰 짜요"}`
       :"조건에 맞는 운송이 없어요. 시세 최대 나이를 늘리거나 위험 지역을 포함해 보세요.";
   }catch(e){plans=[];st.className="stat err";st.textContent="시세를 받지 못했어요. 잠시 뒤 다시 시도하세요. ("+e.message+")";}
   $("pGo").disabled=false; drawPlans();
