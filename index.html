@@ -26,10 +26,18 @@ input[type=number],input[type=text],select{width:100%;font-size:16px;padding:11p
 .chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#0f1815;font-size:14px;cursor:pointer;user-select:none}
 .chips input{display:none}
 .chips label:has(input:checked){background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:600}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
 .tabs button.on{background:var(--gold);color:#1b1404}
 body:not(.refine) .onlyR{display:none}body.refine .onlyT{display:none}
+body:not(.plan) .onlyP{display:none}body.plan .notP{display:none}
+.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1404;font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
+.go:disabled{opacity:.6}
+.stat{color:var(--mute);font-size:14px;min-height:20px;margin-bottom:10px}.stat.err{color:var(--bad)}
+.plan h2{font-size:20px;margin:0}.plan .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:10px 0;font-size:13px;color:var(--mute)}
+.plan .sum span{display:block;color:var(--ink);font-size:17px;font-weight:600}.plan .sum .big{color:var(--good)}
+.it{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.it .n{font-weight:600}.it .d{color:var(--mute)}.it b{color:var(--gold)}
+.copy{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;margin-top:8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 button{font:inherit}
 #go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1404;font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
@@ -61,9 +69,47 @@ button{font:inherit}
 <main>
 <h1>알비온 교역 계산기</h1>
 <p class="sub">사서 즉시 판매로 남는 이익을 찾아줍니다. 시세: Albion Online Data Project</p>
-<div class="tabs" id="tabs"><button data-m="trade">운송 교역</button><button data-m="refine">가공 후 판매</button></div>
+<div class="tabs t3" id="tabs"><button data-m="plan">1회 운송 계획</button><button data-m="trade">교역 목록</button><button data-m="refine">가공 후 판매</button></div>
 
-<details id="setBox" open>
+<section class="onlyP">
+  <div class="card">
+    <div class="row">
+      <div><label class="f" for="pServer">서버</label>
+        <select id="pServer">
+          <option value="https://east.albion-online-data.com">아시아 (East)</option>
+          <option value="https://west.albion-online-data.com">아메리카 (West)</option>
+          <option value="https://europe.albion-online-data.com">유럽 (Europe)</option>
+        </select></div>
+      <div><label class="f" for="pStart">출발 도시</label>
+        <select id="pStart"><option value="">어디든</option>
+          <option value="Bridgewatch">브리지워치</option><option value="Martlock">마틀록</option><option value="Thetford">테트포드</option>
+          <option value="Fort Sterling">포트 스털링</option><option value="Lymhurst">림허스트</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="pBudget">쓸 수 있는 은화</label><input id="pBudget" type="number" inputmode="numeric" value="5000000"></div>
+      <div><label class="f" for="pCap">맘모스 적재 가능 무게 (kg)</label><input id="pCap" type="number" inputmode="numeric" placeholder="게임에서 확인"></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="pAge">시세 최대 나이</label>
+        <select id="pAge"><option value="1">1시간 이내</option><option value="3" selected>3시간 이내</option><option value="6">6시간 이내</option><option value="12">12시간 이내</option></select></div>
+      <div><label class="f" for="pShare">품목당 최대 수량</label>
+        <select id="pShare"><option value="0.05">하루 거래량의 5%</option><option value="0.1" selected>하루 거래량의 10%</option><option value="0.25">하루 거래량의 25%</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="pRisk">위험 지역</label>
+        <select id="pRisk"><option value="0">왕립 도시끼리만</option><option value="1">칼리온·브레실리엔·블랙마켓 포함</option></select></div>
+      <div><label class="f" for="pPremium">프리미엄</label>
+        <select id="pPremium"><option value="1">있음 (세금 4%)</option><option value="0">없음 (세금 8%)</option></select></div>
+    </div>
+  </div>
+  <button id="pGo" class="go">운송 계획 짜기</button>
+  <div id="pStatus" class="stat"></div>
+  <div id="pList"></div>
+  <p class="note">원자재·정제 자원 T4~T8 전체(마법부여 포함)를 살펴서, 한 도시에서 사서 다른 도시 구매요청에 바로 넘기는(즉시 판매) 기준으로 가장 많이 남는 짐 목록을 짜요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
+  <b>사는 법</b>: 품목마다 "이 가격까지"보다 싼 판매 주문부터 정해진 수량만큼 사세요. 그 가격을 넘으면 그 품목은 거기서 멈추면 이익이 지켜집니다.</p>
+</section>
+
+<details id="setBox" class="notP" open>
 <summary>설정</summary>
 <div class="box">
   <div class="row">
@@ -112,16 +158,16 @@ button{font:inherit}
 </div>
 </details>
 
-<button id="go">이익 찾기</button>
+<div class="notP"><button id="go">이익 찾기</button>
 <div id="status"></div>
 <div class="sortbar" id="sortbar"></div>
-<div id="list"></div>
+<div id="list"></div></div>
 
-<p class="note onlyT"><b>손익분기 구매가</b>: 게임에서 시장 주문을 싼 것부터 살 때, 이 가격을 넘으면 손해예요. 이익률 유지 가격까지만 사면 설정한 최소 이익률이 지켜집니다.<br>
+<p class="note onlyT notP"><b>손익분기 구매가</b>: 게임에서 시장 주문을 싼 것부터 살 때, 이 가격을 넘으면 손해예요. 이익률 유지 가격까지만 사면 설정한 최소 이익률이 지켜집니다.<br>
 <b>즉시 판매 기준</b>: 모든 이익은 판매 도시의 최고 구매요청에 바로 넘기는 가격으로 계산해요. 기다릴 필요 없이 바로 현금화되는 이익입니다.<br>
 <b>7일 평균가</b>: 현재 판매가가 평균보다 30% 넘게 높으면 잠깐 튄 가격일 수 있어요.<br>
 <b>레드존 경유</b>: 칼리온·블랙마켓은 레드존을 지나야 해서 털릴 위험이 있어요.</p>
-<p class="note">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량·예산·적재 한도 중 가장 작은 값입니다. 아이템 이름과 무게는 게임 데이터(ao-bin-dumps)에서 가져왔어요.</p>
+<p class="note notP">시세는 플레이어들이 게임에서 열어본 시장 정보를 올린 것이라 실제와 다를 수 있어요. 출발 전 게임에서 꼭 다시 확인하세요. 일 거래량은 최근 7일 평균이고, 추천 수량은 거래량·예산·적재 한도 중 가장 작은 값입니다. 아이템 이름과 무게는 게임 데이터(ao-bin-dumps)에서 가져왔어요.</p>
 </main>
 
 <script id="calc">
@@ -195,6 +241,44 @@ function findRefines(prices,vol,o,recipes,now=Date.now()){
   out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
   return out;
 }
+// 1회 운송 계획: 도시 쌍마다 예산·적재량 안에서 이익이 큰 순서로 짐을 채운다
+function planTrips(prices,vol,o,now=Date.now()){
+  const tax=o.premium?0.04:0.08,P={};
+  for(const p of prices)(P[p.item_id]??={})[p.city]=p;
+  const royal=["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"];
+  const buyC=o.risk?[...royal,"Caerleon","Brecilien"]:royal;
+  const sellC=o.risk?[...buyC,BM]:royal;
+  const plans=[];
+  for(const a of buyC){
+    if(o.start&&a!==o.start) continue;
+    for(const b of sellC){ if(a===b) continue;
+      const cand=[];
+      for(const [id,cs] of Object.entries(P)){
+        const pa=cs[a],pb=cs[b]; if(!pa||!pb) continue;
+        const buy=pa.sell_price_min||0, ba=ageH(parseDate(pa.sell_price_min_date),now);
+        const sell=pb.buy_price_max||0, sa=ageH(parseDate(pb.buy_price_max_date),now);
+        if(buy<=0||sell<=0||ba===null||sa===null||ba>o.maxAge||sa>o.maxAge) continue;
+        const net=sell*(1-tax), profit=net-buy; if(profit<=0||profit/buy*100<o.minRoi) continue;
+        const va=vol[id+"|"+a]?.n, vb=vol[id+"|"+b]?.n; if(!vb) continue;
+        const maxQ=Math.floor(Math.min(vb,va??vb)*o.share); if(maxQ<1) continue;
+        const w=o.weightOf(id); if(o.cap>0&&!w) continue;
+        const score=profit/((o.cap>0?w/o.cap:0)+(o.budget>0?buy/o.budget:0)||1);
+        cand.push({id,buy,sell,profit,maxBuy:Math.floor(net/(1+Math.max(o.minRoi,0)/100)),w:w||0,maxQ,score,age:Math.max(ba,sa)});
+      }
+      cand.sort((x,y)=>y.score-x.score);
+      let money=o.budget>0?o.budget:Infinity, room=o.cap>0?o.cap:Infinity; const items=[];
+      for(const c of cand){
+        let q=Math.min(c.maxQ,Math.floor(money/c.buy),c.w?Math.floor(room/c.w):Infinity);
+        if(q<1) continue;
+        money-=q*c.buy; room-=q*c.w; items.push({...c,q,cost:q*c.buy,gain:q*c.profit,weight:q*c.w});
+        if(money<1||room<0.1) break;
+      }
+      if(!items.length) continue;
+      const cost=items.reduce((s,x)=>s+x.cost,0),gain=items.reduce((s,x)=>s+x.gain,0),weight=items.reduce((s,x)=>s+x.weight,0);
+      plans.push({from:a,to:b,items:items.sort((x,y)=>y.gain-x.gain),cost,gain,weight,roi:gain/cost*100,age:Math.max(...items.map(x=>x.age)),zone:ZONE[a]||ZONE[b]||""});
+    }}
+  return plans.sort((x,y)=>y.gain-x.gain);
+}
 function findTrades(prices,vol,o,labels,now=Date.now()){
   const tax=o.premium?0.04:0.08,by={},out=[];
   for(const p of prices)(by[p.item_id]??={})[p.city]=p;
@@ -255,7 +339,7 @@ function findByName(q){
 let RECIPES={};
 const recipesReady=fetch("recipes.json").then(r=>r.ok?r.json():{}).then(d=>{RECIPES=d}).catch(()=>{});
 let tab="trade";
-function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");
+function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");document.body.classList.toggle("plan",t==="plan");
   for(const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on",b.dataset.m===t);
   $("go").textContent=t==="refine"?"가공 수익 찾기":"이익 찾기";
   results=[];drawSort();drawList();$("status").textContent="";}
@@ -330,7 +414,58 @@ function drawList(){
 }
 
 $("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(m);save();}});
-setTab(saved.tab==="refine"?"refine":"trade");
+setTab(["trade","refine"].includes(saved.tab)?saved.tab:"plan");
+
+// ---------- 1회 운송 계획 ----------
+const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium"];
+for(const k of PK) if(saved[k]!==undefined) $(k).value=saved[k];
+function savePlan(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k of PK) s[k]=$(k).value;s.tab=tab;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+for(const k of PK) $(k).addEventListener("change",savePlan);
+let plans=[];
+function planText(p){return `${CITIES[p.from]} → ${CITIES[p.to]} (예상 이익 ${fmt(p.gain)})\n`+p.items.map(x=>`- ${nameOf(x.id)} ${fmt(x.q)}개, ${fmt(x.maxBuy)} 이하로 구매 → ${fmt(x.sell)}에 즉시판매`).join("\n");}
+function drawPlans(){
+  $("pList").innerHTML=plans.slice(0,5).map((p,i)=>`
+  <div class="card plan">
+    <div class="top"><h2>${i+1}. ${cityK(p.from)} → ${cityK(p.to)}</h2>${p.zone?`<span class="badge">${p.zone}</span>`:""}</div>
+    <div class="sum">
+      <div>예상 이익<span class="big">+${fmt(p.gain)}</span></div>
+      <div>구매 비용<span>${fmt(p.cost)}</span></div>
+      <div>이익률<span>${fmt(p.roi,1)}%</span></div>
+      <div>짐 무게<span>${p.weight?fmt(p.weight)+"kg":"-"}</span></div>
+      <div>품목 수<span>${p.items.length}</span></div>
+      <div>시세<span class="${p.age>3?"old":""}">${fmt(p.age,1)}시간 내</span></div>
+    </div>
+    ${p.items.map(x=>`<div class="it"><div class="n">${esc(nameOf(x.id))} · ${fmt(x.q)}개</div>
+      <div class="d">이 가격까지 구매 <b>${fmt(x.maxBuy)}</b> (지금 최저 ${fmt(x.buy)}) → 즉시판매 ${fmt(x.sell)} · 이익 +${fmt(x.gain)}</div></div>`).join("")}
+    <button class="copy" data-i="${i}">구매 목록 복사</button>
+  </div>`).join("");
+}
+$("pList").addEventListener("click",async e=>{const i=e.target.dataset?.i;if(i===undefined)return;
+  try{await navigator.clipboard.writeText(planText(plans[+i]));e.target.textContent="복사했어요";}catch(err){e.target.textContent="복사가 막혔어요";}});
+$("pGo").addEventListener("click",async()=>{
+  savePlan(); const st=$("pStatus"); st.className="stat";
+  await itemsReady;
+  const ids=resourceIds(RES.map(r=>r[0]),[4,5,6,7,8],[0,1,2,3,4]).ids;
+  const host=$("pServer").value, risk=$("pRisk").value==="1";
+  const cities=risk?Object.keys(CITIES):["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"];
+  const loc=encodeURIComponent(cities.join(","));
+  const o={budget:+$("pBudget").value||0,cap:+$("pCap").value||0,share:+$("pShare").value,maxAge:+$("pAge").value,minRoi:3,
+    premium:$("pPremium").value==="1",start:$("pStart").value,risk,weightOf};
+  $("pGo").disabled=true;
+  try{
+    let prices=[],hist=[]; const parts=chunk(ids,40);
+    for(let i=0;i<parts.length;i++){ st.textContent=`시세 받는 중… (${i+1}/${parts.length})`;
+      prices=prices.concat(await getJSON(`${host}/api/v2/stats/prices/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1`)); }
+    const from=mdy(new Date(Date.now()-7*864e5));
+    for(let i=0;i<parts.length;i++){ st.textContent=`거래량 받는 중… (${i+1}/${parts.length})`;
+      hist=hist.concat(await getJSON(`${host}/api/v2/stats/history/${parts[i].map(encodeURIComponent).join(",")}.json?locations=${loc}&qualities=1&time-scale=24&date=${from}`)); }
+    plans=planTrips(prices,dailyVolume(hist),o);
+    const t=new Date();
+    st.textContent=plans.length?`가장 많이 남는 경로 ${Math.min(plans.length,5)}개 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준${o.cap?"":" · 적재 무게를 넣으면 맘모스에 맞춰 짜요"}`
+      :"조건에 맞는 운송이 없어요. 시세 최대 나이를 늘리거나 위험 지역을 포함해 보세요.";
+  }catch(e){plans=[];st.className="stat err";st.textContent="시세를 받지 못했어요. 잠시 뒤 다시 시도하세요. ("+e.message+")";}
+  $("pGo").disabled=false; drawPlans();
+});
 $("go").addEventListener("click",async()=>{
   save();
   const st=$("status"); st.className="";
