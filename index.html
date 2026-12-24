@@ -64,6 +64,27 @@ button{font:inherit}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);margin-left:6px;vertical-align:2px}
 .note{color:var(--mute);font-size:13px;line-height:1.6}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 무기 도감 */
+.seg button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mute);font-weight:600;font-size:15px}.seg button.on{color:var(--ink);border-color:var(--gold)}
+.onlyB .seg{margin-bottom:12px}
+body.bw .bOnlyS{display:none}body:not(.bw) .bOnlyW{display:none}body.bd #bHome{display:none}body:not(.bd) #bDetail{display:none}
+.wl{display:block;width:100%;text-align:left;color:var(--ink);cursor:pointer}.wl .m{color:var(--mute);font-size:14px;margin-top:2px}
+.card.tap{cursor:pointer}.more{color:var(--gold);font-size:14px;margin-top:10px}
+#bDetail h2{font-size:24px;line-height:1.2;margin:6px 0 2px}#bDetail h3{font-size:18px;margin:0 0 8px}#bDetail p{margin:0 0 8px}
+.back{min-height:44px;border:0;background:none;color:var(--gold);font-size:16px;padding:0}
+.sk{border-top:1px solid var(--line);padding:10px 0}.sk:first-of-type{border-top:0}
+.skb{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#0f1815;color:var(--ink);padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.skb.on{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.skh{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}.skh .cd{white-space:nowrap;color:var(--gold);font-variant-numeric:tabular-nums}
+.skd{color:var(--mute);font-size:13px;line-height:1.55;margin-top:2px}.skd b{color:var(--ink);font-weight:600}
+.slot{color:var(--mute);font-size:13px;margin:12px 0 6px}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:6px 0;font-size:15px}.steps time{color:var(--gold);font-variant-numeric:tabular-nums}
+.mu{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:15px;padding:8px 0;cursor:pointer}.mu small{color:var(--mute);font-size:13px}.mu b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.tl{margin:10px 0 4px}.tlr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin-bottom:5px}
+.tlb{position:relative;height:22px;border-radius:5px;background:#0f1815;overflow:hidden}.tlb i{position:absolute;top:0;bottom:0;background:var(--c);border-left:3px solid var(--ink)}
+.tlx{position:relative;height:16px;font-size:12px;color:var(--mute)}.tlx span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.tip{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}.tip:first-of-type{border-top:0}.tip b{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -121,6 +142,8 @@ button{font:inherit}
 </section>
 
 <section class="onlyB">
+ <div id="bHome">
+  <div class="seg" id="bSeg"><button data-v="w">무기 도감</button><button data-v="s">셋팅 순위</button></div>
   <div class="card">
     <div class="row">
       <div><label class="f" for="bRegion">서버</label>
@@ -131,25 +154,32 @@ button{font:inherit}
     <div class="row">
       <div><label class="f" for="bRange">기간</label>
         <select id="bRange"><option value="7d">최근 7일</option><option value="30d">최근 30일</option><option value="24h">최근 24시간</option></select></div>
-      <div><label class="f" for="bMin">최소 전적</label>
-        <select id="bMin"><option value="50">50전 이상</option><option value="100">100전 이상</option><option value="300">300전 이상</option></select></div>
+      <div class="bOnlyW"><label class="f" for="bLine">무기 계열</label>
+        <select id="bLine"><option value="">모든 계열</option></select></div>
+      <div class="bOnlyS"><label class="f" for="bMin">최소 전적</label>
+        <select id="bMin"><option value="50">50전 이상</option><option value="20">20전 이상</option><option value="100">100전 이상</option><option value="300">300전 이상</option></select></div>
     </div>
-    <div class="row">
+    <div class="row bOnlyS">
       <div><label class="f" for="bIp">평균 장비 수준 (IP)</label>
         <select id="bIp"><option value="1200">1200 이하 (저렴)</option><option value="1500" selected>1500 이하</option><option value="0">전체</option></select></div>
       <div><label class="f" for="bPrice">셋 가격</label>
         <select id="bPrice"><option value="0">전체</option><option value="300000">30만 이하</option><option value="1000000">100만 이하</option><option value="3000000">300만 이하</option></select></div>
     </div>
-    <label class="f" for="bWeapon">무기</label>
-    <select id="bWeapon"><option value="">모든 무기</option></select>
+    <div class="bOnlyS"><label class="f" for="bWeapon">무기</label>
+    <select id="bWeapon"><option value="">모든 무기</option></select></div>
+    <div class="bOnlyW"><label class="f" for="bFind">무기 이름 찾기</label>
+    <input id="bFind" type="text" autocomplete="off" placeholder="예: 클레이모어"></div>
   </div>
   <div id="bStatus" class="stat" role="status"></div>
   <div class="sortbar" id="bSort"></div>
   <div id="bList"></div>
-  <p class="note"><b>보정 승률</b>: 전적이 적은 셋팅이 운 좋게 100%로 보이지 않도록 낮춰 잡은 승률이에요. 킬 ÷ (킬 + 데스)가 바탕입니다.<br>
-  <b>동급 무기 승률</b>: 상대와 IP 차이가 100 이내인 싸움만 모은 그 무기의 승률이에요. 셋팅 승률은 높은데 이 값이 낮으면 장비 차이로 이긴 셈이에요.<br>
-  킬 기록에는 스킬과 티어가 남지 않아 표시하지 않아요. 잘하는 사람이 많이 쓰는 셋팅은 승률이 높게 나올 수 있어요. 셋 가격은 추정치입니다.<br>
-  자료: <a href="https://albion-arsenal.com" target="_blank" rel="noopener" style="color:var(--gold)">albion-arsenal.com</a></p>
+ </div>
+ <div id="bDetail"></div>
+  <p class="note"><b>보정 승률</b>: 전적이 적은 셋팅이 운 좋게 100%로 보이지 않도록 낮춰 잡은 승률이에요.<br>
+  <b>동급 승률</b>: 상대와 IP 차이가 100 이내인 싸움만 모은 그 무기의 승률이에요. 셋팅 승률은 높은데 이 값이 낮으면 장비 차이로 이긴 셈이에요.<br>
+  <b>추천 스킬과 플레이스타일</b>: 킬 기록에는 어떤 스킬을 썼는지 남지 않아요. 그래서 통계가 아니라 게임 데이터의 스킬 효과와 쿨타임을 보고 정한 제안이에요.<br>
+  <b>쿨타임</b>: 게임 데이터(2026년 11월 26일) 기본값이에요. 음식, 장비, 패치로 달라질 수 있어요. 셋 가격은 추정치입니다.<br>
+  자료: <a href="https://albion-arsenal.com" target="_blank" rel="noopener" style="color:var(--gold)">albion-arsenal.com</a>, <a href="https://github.com/ao-data/ao-bin-dumps" target="_blank" rel="noopener" style="color:var(--gold)">ao-bin-dumps</a></p>
 </section>
 
 <details id="setBox" class="notP" open>
@@ -364,6 +394,97 @@ function findTrades(prices,vol,o,labels,now=Date.now()){
   out.sort((x,y)=>(y.total||0)-(x.total||0)||y.profit-x.profit);
   return out;
 }
+
+// ---------- 무기 대치 계산 ----------
+const HARD={stun:"기절",air:"띄우기",root:"속박",silence:"침묵",fear:"공포",sleep:"잠재우기",poly:"동물 변신"};
+const TAG={...HARD,push:"밀쳐내기",pull:"끌어오기",slow:"둔화",intr:"시전 방해",purge:"버프·보호막 제거",immune:"면역",cleanse:"정화",shield:"보호막",reflect:"대미지 반사",dr:"저항력 증가",dash:"돌진·도약",leapback:"뒤로 도약",speed:"이동 속도 증가",stealth:"은신",heal:"회복",healcut:"회복 감소",shred:"저항력 감소",weak:"상대 대미지 감소",amp:"공격 강화",execute:"체력 40% 이하 추가 대미지",dot:"지속 대미지",channel:"채널링",unstop:"방해 불가"};
+const num=v=>String(Math.round(v*100)/100);
+function tagText(sp){ return Object.entries(sp.g||{}).map(([k,v])=>{
+  if(k==="ally") return "아군 대상";
+  if(k==="immune") return (sp.di?"피해 면역":"군중 제어 면역")+(v?` ${num(v)}초`:"");
+  if(!v) return TAG[k]; return TAG[k]+" "+num(v)+(k==="slow"?"%":k==="push"||k==="pull"?"m":"초");}); }
+const ccSec=sp=>Object.keys(HARD).reduce((s,k)=>s+((sp.g||{})[k]||0),0);
+const hasCC=sp=>Object.keys(HARD).some(k=>k in (sp.g||{}));
+// 자동 공격 사거리 기준: 5m 이하는 근접
+const isMelee=w=>w.r<=5;
+// 변신 무기는 변신 버튼 자체보다 형상의 큰 기술이 실제 위협이다
+function threatId(w){ return w.f?w.f[w.f.length-1]:w.e; }
+// 한 바퀴 순서를 쿨타임을 지키며 흘려보내 각 단계가 나가는 시각을 구한다
+const FREE={"2H_DAGGERPAIR":"W","2H_KNUCKLES_SET1":"Q"};
+function rotation(base,w,S,set,rate=0){
+  const id={Q:set[0],W:set[1],E:w.e},ready={},out=[]; let t=0;
+  for(const k of w.s){ const sp=S[id[k]];
+    if(k!=="E"&&ready[k]>t) t=ready[k];
+    out.push({k,id:id[k],t:Math.round(t*10)/10});
+    let use=0.5+(sp.t||0)+((sp.g||{}).channel||0); if(id[k]==="ASSASSINSPIRIT") use=4.5;
+    ready[k]=t+sp.c/(1+rate); t+=use;
+    if(k==="E"&&FREE[base]) ready[FREE[base]]=0; }
+  return {steps:out,total:Math.round(t*10)/10};
+}
+// 상대를 보고 W를 고른다. 점수마다 이유를 남긴다
+function rankW(me,op,S,oset){
+  const oe=S[threatId(op)],ow=S[oset[1]],og={...ow.g,...oe.g},ocd=oe.c,mm=isMelee(me),om=isMelee(op);
+  return me.w.map(id=>{ const sp=S[id],g=sp.g,why=[]; let sc=0; const add=(n,t)=>{sc+=n;if(n>0)why.push(t);};
+    if(id===me.d[1]) sc+=1.5;
+    if(g.ally===1) return {id,sc:-9,why:[]};
+    if(g.ally===0) sc-=1;
+    if("immune" in g&&(sp.di||hasCC(oe))) add(2.5,sp.di?"피해를 통째로 흘릴 수 있어요":"상대의 묶기를 무시해요");
+    if("cleanse" in g&&(hasCC(oe)||hasCC(ow))) add(3,"묶였을 때 풀 수 있어요");
+    if("intr" in g||hasCC(sp)||"push" in g){
+      if("channel" in oe.g&&!("unstop" in oe.g)) add(2.5,`상대 E 채널링(${num(oe.g.channel)}초)을 끊을 수 있어요`);
+      else if("heal" in og) add(1,"상대가 회복하려 할 때 끊을 수 있어요"); }
+    if(!mm&&om&&("leapback" in g||"push" in g||"root" in g||"slow" in g||"stun" in g||"fear" in g)) add(2.5,"붙어 오는 상대를 떼어 낼 수 있어요");
+    if(mm&&!om&&("dash" in g||"speed" in g||"pull" in g||"root" in g)) add(2.5,"원거리 상대에게 붙을 수 있어요");
+    if(mm&&om&&hasCC(sp)) add(1,"맞붙었을 때 먼저 묶을 수 있어요");
+    if("healcut" in g&&("heal" in og)) add(3,"상대 회복을 줄여요");
+    if("purge" in g&&("amp" in oe.g||"shield" in og||"dr" in og)) add(2,"상대 강화나 보호막을 지워요");
+    if("weak" in g||"reflect" in g||"shield" in g) add(1,"상대 화력을 받아 내기 좋아요");
+    if(("immune" in g||"cleanse" in g||"reflect" in g)&&sp.c<=ocd) add(1,`쿨 ${num(sp.c)}초라 상대 E(${num(ocd)}초)마다 준비돼요`);
+    return {id,sc,why}; }).sort((a,b)=>b.sc-a.sc);
+}
+// 방어 스킬이 상대 큰 기술을 몇 번에 한 번 막을 수 있는지
+function coverText(cd,threat,sp,foe){
+  const im=sp?.di&&sp.g.immune, ch=foe?.g.channel; // 면역이 채널링보다 짧으면 일부만 흘린다
+  if(im&&ch&&im<ch) return `채널링 ${num(ch)}초 중 ${num(im)}초만 흘려요`; if(cd<=threat) return "매번 막을 수 있어요"; return `${Math.ceil(cd/threat)}번에 1번 막을 수 있어요`; }
+function defends(sp,threat){ const g=sp.g||{}; if(g.ally===1) return "";
+  if("immune" in g&&sp.di) return "면역"; if("immune" in g&&hasCC(threat)) return "묶기 면역"; if("cleanse" in g&&hasCC(threat)) return "정화"; if("reflect" in g) return "반사"; if("shield" in g) return "보호막"; if("dr" in g) return "저항력"; return ""; }
+function matchup(meB,opB,D,mset,oset,rate=0){
+  const me=D.weapons[meB],op=D.weapons[opB],S=D.spells;
+  const mE=S[threatId(me)],oE=S[threatId(op)],mW=S[mset[1]],oW=S[oset[1]],c=sp=>sp.c/(1+rate);
+  const mc={W:c(mW),E:c(mE)},oc={W:oW.c,E:oE.c},tips=[];
+  const mm=isMelee(me),om=isMelee(op);
+  // 1. 거리
+  if(mm===om&&Math.abs(me.r-op.r)<1) tips.push(["거리",`자동 공격 사거리가 ${num(me.r)}m와 ${num(op.r)}m로 비슷해요. 거리 싸움보다 쿨타임 싸움이에요.`]);
+  else if(me.r>op.r) tips.push(["거리",`내 사거리 ${num(me.r)}m, 상대 ${num(op.r)}m예요. ${num(op.r+1)}m 밖을 지키면 상대는 자동 공격을 못 해요.`]);
+  else tips.push(["거리",`상대 사거리가 ${num(op.r)}m로 내 ${num(me.r)}m보다 길어요. 멀리서 맞교환하지 말고 이동기로 바로 붙으세요.`]);
+  // 2. E 쿨 차이
+  const d=mc.E-oc.E;
+  if(Math.abs(d)<0.5) tips.push(["큰 기술 싸움",`서로 큰 기술 쿨이 ${num(oc.E)}초로 같아요. 먼저 빗나가게 만든 쪽이 다음 ${num(oc.E)}초를 가져가요.`]);
+  else if(d<0) tips.push(["큰 기술 싸움",`내 «${mE.n}»은 ${num(mc.E)}초, 상대 «${oE.n}»은 ${num(oc.E)}초예요. 동시에 쓰면 내 것이 ${num(-d)}초 먼저 돌아와요. 맞교환 뒤 ${num(mc.E)}~${num(oc.E)}초 사이에 다시 들어가세요.`]);
+  else tips.push(["큰 기술 싸움",`상대 «${oE.n}»은 ${num(oc.E)}초로 내 «${mE.n}» ${num(mc.E)}초보다 ${num(d)}초 빨라요. 맞교환 뒤 ${num(oc.E)}~${num(mc.E)}초 사이는 위험하니 거리를 벌리세요.`]);
+  // 3. 빈틈
+  const gap=Math.min(oc.W,oc.E),mQ=S[mset[0]],qn=Math.max(1,Math.floor(gap/Math.max(c(mQ),1.5))+1);
+  tips.push(["들어갈 때",`상대가 W와 E를 모두 쓰면 ${num(gap)}초 동안 큰 기술이 없어요. 그 사이 Q를 최대 ${qn}번${mc.E<=gap?", E도 쿨이 돌아 한 번 더":""} 쓸 수 있어요.`]);
+  // 4. 상대 E 대응
+  const g=oE.g,sec=ccSec(oE); let a="";
+  if("channel" in g) a+="unstop" in g?`채널링 ${num(g.channel)}초는 끊을 수 없어요. 이동기로 범위 밖으로 나가거나 뒤로 빠지세요. `:`채널링 ${num(g.channel)}초 동안 묶거나 방해하면 끊겨요. `;
+  if(hasCC(oE)) a+=`맞으면 ${sec?num(sec)+"초 ":""}묶여요(${Object.keys(HARD).filter(k=>k in g).map(k=>HARD[k]).join(", ")}). 면역이나 정화를 이때까지 아끼세요. `;
+  if("dash" in g) a+="파고드는 기술이라, 쓰고 나면 도망갈 수단도 하나 줄어요. 피한 직후가 기회예요. ";
+  if("execute" in g) a+="내 체력이 40% 밑으로 내려가면 훨씬 아파요. 그 전에 회복하거나 빠지세요. ";
+  if("amp" in g&&!("dash" in g)) a+="강화가 켜진 동안은 맞붙지 말고 버프를 지우거나 시간을 흘려보내세요. ";
+  if("heal" in g) a+="회복이 붙어 있어요. 회복 감소를 걸거나 회복이 끝난 뒤에 몰아치세요. ";
+  if("purge" in g) a+="버프나 보호막이 지워지니 방어 버프는 이 기술이 빠진 뒤에 켜세요. ";
+  if(!a) a=oE.t?`시전 ${num(oE.t)}초를 보고 옆으로 움직이세요. `:"대미지가 핵심이에요. 저항력이나 보호막을 이때 맞춰 쓰세요. ";
+  if(op.f) a=`변신은 ${num(op.ft)}초 뒤 풀려요. 그동안 거리를 벌려 시간을 태우세요. `+a;
+  tips.push([`상대 «${oE.n}» 막기`,a.trim()]);
+  // 5. 내 방어 스킬이 제때 돌아오는지
+  const def=[mset[1],mset[0],me.e].map(id=>[S[id],defends(S[id],oE)]).filter(x=>x[1]&&!(x[0].g.dash===0&&x[0]===S[me.e]&&!x[0].di));
+  if(def.length) tips.push(["내 스킬로 버티기",def.map(([sp,k])=>`«${sp.n}»(${k}, ${num(c(sp))}초)로 ${coverText(c(sp),oc.E,sp,oE)}.`).join(" ")]);
+  // 6. 묶기 비교
+  const mt=ccSec(mW)+ccSec(mE),ot=ccSec(oW)+ccSec(oE);
+  if(mt||ot) tips.push(["묶는 시간",mt>ot?`W와 E로 내가 최대 ${num(mt)}초, 상대가 ${num(ot)}초 묶어요. 먼저 묶는 쪽이 유리하니 선공하세요.`:mt===ot?`서로 최대 ${num(mt)}초씩 묶어요. 상대가 먼저 쓰게 한 뒤 받아치세요.`:`상대가 최대 ${num(ot)}초, 나는 ${num(mt)}초예요. 정화나 묶기 면역이 있는 방어구를 챙기세요.`]);
+  return {mc,oc,mE,oE,mW,oW,tips,d,gap};
+}
 </script>
 
 <script>
@@ -391,7 +512,9 @@ let RECIPES={};
 const recipesReady=fetch("recipes.json").then(r=>r.ok?r.json():{}).then(d=>{RECIPES=d}).catch(()=>{});
 // 승률 셋팅: albion-arsenal.com 공개 API, 연결이 안 되면 저장해둔 builds.json 사용
 const ARS="https://albion-arsenal.com/api/v1";
-let bData=null,bSortKey="wr",bReq=0;
+let bData=null,bSortKey="wr",bReq=0,bView="w",bPick=null,SK=null;
+const skillsReady=fetch("skills.json").then(r=>r.ok?r.json():null).then(d=>{SK=d}).catch(()=>{});
+const W_SORT=[["even","동급 승률"],["fights","전적 많은 순"],["wr","보정 승률"],["name","이름순"]];let wSortKey="even";
 const B_SORT=[["wr","보정 승률"],["even","동급 무기 승률"],["fights","전적 많은 순"],["price","싼 순"]];
 const B_SLOT=[["mainHand","무기"],["offHand","보조"],["head","머리"],["armor","갑옷"],["shoes","신발"],["cape","망토"]];
 const EN_CITY={Thetford:"테트포드",Martlock:"마틀록",Bridgewatch:"브리지워치",Lymhurst:"림허스트","Fort Sterling":"포트 스털링",Caerleon:"칼리온",Brecilien:"브레실리엔"};
@@ -405,9 +528,9 @@ async function loadBuilds(){
   st.className="stat"; st.textContent="승률 자료 받는 중…";
   const q=`region=${$("bRegion").value}&kind=${$("bKind").value}&range=${$("bRange").value}`;
   let d;
-  await itemsReady;
+  await itemsReady; await skillsReady;
   try{
-    const [b,ws]=await Promise.all([arsenal(`/builds?${q}&minSample=${$("bMin").value}&limit=100${w?"&weapon="+encodeURIComponent(w):""}`),arsenal(`/weapons?${q}&minSample=50&limit=200`)]);
+    const [b,ws]=await Promise.all([arsenal(`/builds?${q}&minSample=${$("bMin").value}&limit=100${w?"&weapon="+encodeURIComponent(w):""}`),arsenal(`/weapons?${q}&minSample=1&limit=200`)]);
     d={live:true,at:b.meta.generatedAt,builds:b.data.builds,weapons:ws.data.weapons};
   }catch(e){
     try{ const s=await getJSON("builds.json"); d={live:false,at:s.generatedAt,builds:s.builds,weapons:s.weapons}; }
@@ -419,9 +542,120 @@ async function loadBuilds(){
   for(const x of d.builds){x.even=ev[x.slots.mainHand]??null; x.fights=x.kills+x.deaths;}
   const opts=[...new Set(d.weapons.map(x=>x.weapon).concat(w||[]))].map(id=>[id,gearName(id)]).sort((a,b)=>a[1].localeCompare(b[1],"ko"));
   $("bWeapon").innerHTML='<option value="">모든 무기</option>'+opts.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join("");
-  $("bWeapon").value=w; drawBuilds();
+  $("bWeapon").value=w;
+  if(SK&&$("bLine").options.length<2) $("bLine").innerHTML='<option value="">모든 계열</option>'+Object.entries(SK.lines).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
+  drawBuilds(); if(document.body.classList.contains("bd")) route();
 }
+const pct=v=>v===null||v===undefined?"-":fmt(v*100,1)+"%";
+const evenOf=x=>{const g=x?.gearGap?.even;return g&&g.fights>=30?g.wins/g.fights:null;};
+function drawWeapons(){
+  if(!SK){$("bList").innerHTML='<p class="note">무기 자료(skills.json)를 받지 못했어요. 새로고침해 주세요.</p>';return;}
+  const st={}; for(const x of bData?.weapons||[]) st[x.weapon]=x;
+  const ln=$("bLine").value,q=$("bFind").value.trim().replace(/\s/g,"");
+  const L=Object.entries(SK.weapons).filter(([b,w])=>(!ln||w.l===ln)&&(!q||gearName(b).replace(/\s/g,"").includes(q)||SK.lines[w.l][0].includes(q))).map(([b,w])=>({b,w,n:gearName(b),x:st[b],ev:evenOf(st[b])}));
+  const f={even:a=>-(a.ev??-1),fights:a=>-(a.x?.fights??0),wr:a=>-(a.x?.adjustedWinrate??-1),name:()=>0}[wSortKey];
+  L.sort((a,b)=>f(a)-f(b)||a.n.localeCompare(b.n,"ko"));
+  $("bSort").innerHTML=W_SORT.map(([k,n])=>`<button data-k="${k}" class="${k===wSortKey?"on":""}">${n}</button>`).join("");
+  const s=$("bStatus"),t=bData?new Date(bData.at):null;
+  s.className=bData&&!bData.live?"stat err":"stat";
+  s.textContent=`무기 ${L.length}종`+(bData?(bData.live?` · 승률 ${t.getMonth()+1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 기준`:" · 실시간 연결이 안 돼 일부 무기만 승률이 보여요"):"");
+  $("bList").innerHTML=L.map(a=>`<button class="card wl" data-w="${a.b}"><div class="top"><div class="nm">${esc(a.n)}</div><div class="tot ${a.ev!==null&&a.ev<0.5?"neg":""}">${pct(a.ev)}</div></div>
+    <div class="m">${esc(SK.lines[a.w.l][0])} · ${esc(a.w.st)}</div><div class="m">${a.x?.fights?`전적 ${fmt(a.x.fights)}전`:"이 조건에는 전적이 없어요"} · E 쿨 ${num(SK.spells[threatId(a.w)].c)}초</div></button>`).join("")||'<p class="note">맞는 무기가 없어요. 이름이나 계열을 바꿔 보세요.</p>';
+}
+// ---------- 무기 상세 ----------
+const cdText=sp=>sp.c?(sp.c1?`${num(sp.c1)}~${num(sp.c)}초`:num(sp.c)+"초"):"쿨 없음";
+function skillInfo(sp){ if(sp.p) return esc(sp.x); return [sp.r?`사거리 ${num(sp.r)}m`:"",sp.t?`시전 ${num(sp.t)}초`:"",...tagText(sp).map(t=>`<b>${esc(t)}</b>`)].filter(Boolean).join(" · ")||"대미지"; }
+const skillRow=(sp,label="")=>`<div class="sk"><div class="skh"><span>${label}${esc(sp.n)}</span>${sp.p?"":`<span class="cd">${cdText(sp)}</span>`}</div><div class="skd">${skillInfo(sp)}</div></div>`;
+let dSet=null,dBase=null,dExtra=null,vSet=null,vOpp=null,dCdr=0; const mCache={};
+const GEAR3=[["head","머리"],["armor","갑옷"],["shoes","신발"]];
+function rotHtml(b,w,set){ const r=rotation(b,w,SK.spells,set,dCdr),g=[];
+  for(const x of r.steps){const l=g[g.length-1]; if(l&&l.k===x.k) l.n++; else g.push({...x,n:1});}
+  return `<ol class="steps">${g.map(x=>`<li><time>${num(x.t)}초</time><span>${x.k} ${esc(SK.spells[x.id].n)}${x.n>1?` ${x.n}번`:""}</span></li>`).join("")}</ol><p class="skd">한 바퀴 약 ${num(r.total)}초예요. 시전, 채널링, 쿨타임을 더하고 동작마다 0.5초로 잡은 어림값이에요.</p>`; }
+const kindName=()=>$("bKind").selectedOptions[0].textContent;
+function drawDetail(){
+  const b=dBase,w=SK.weapons[b],S=SK.spells,ln=SK.lines[w.l],x=(bData?.weapons||[]).find(z=>z.weapon===b),ex=dExtra;
+  const pick=(slot,ids,i)=>`<div class="slot">${slot}</div>`+ids.map(id=>`<button class="skb ${dSet[i]===id?"on":""}" data-s="${i}" data-id="${id}" aria-pressed="${dSet[i]===id}"><div class="skh"><span>${esc(S[id].n)}${w.d[i]===id?' <span class="skd">추천</span>':""}</span>${S[id].p?"":`<span class="cd">${cdText(S[id])}</span>`}</div><div class="skd">${skillInfo(S[id])}</div></button>`).join("");
+  const ms=(ex?.m?.matchups||[]).filter(m=>SK.weapons[m.opponent]&&m.fights>=20&&m.opponent!==b),by=[...ms].sort((p,q)=>q.winrate-p.winrate);
+  const row=m=>`<button class="mu" data-v="${m.opponent}"><span>${esc(gearName(m.opponent))}<br><small>${fmt(m.fights)}전 · 평균 IP 차 ${m.avgIpEdge>0?"+":""}${fmt(m.avgIpEdge)}</small></span><b class="${m.winrate>=.5?"pos":"neg"}">${pct(m.winrate)}</b></button>`;
+  const best=by.filter(m=>m.winrate>=.5).slice(0,5),worst=by.filter(m=>m.winrate<.5).reverse().slice(0,5);
+  $("bDetail").innerHTML=`<button class="back" data-back="1">‹ 무기 목록</button>
+  <h2>${esc(gearName(b))}</h2><p class="sub">${esc(ln[0])} · ${w.h===2?"양손":"한손"} · 자동 공격 사거리 ${num(w.r)}m</p>
+  <div class="card"><h3>${esc(w.st)}</h3><p>${esc(w.tx)}</p><p class="skd">${esc(ln[1])}</p>
+    <div class="grid"><div>동급 승률<span>${pct(evenOf(x))}</span></div><div>보정 승률<span>${pct(x?.adjustedWinrate)}</span></div><div>전적<span>${x?fmt(x.fights)+"전":"-"}</span></div></div></div>
+  <div class="card"><h3>타무기 대치법</h3><label class="f" for="dOpp">상대 무기를 고르면 쿨타임으로 비교해 드려요</label>
+    <select id="dOpp"><option value="">상대 무기 고르기</option>${oppOptions("")}</select></div>
+  <div class="card"><h3>싸우는 순서</h3>${rotHtml(b,w,dSet)}</div>
+  <div class="card"><h3>스킬 셋팅</h3><p class="skd">눌러서 바꾸면 싸우는 순서와 대치 계산도 같이 바뀌어요.</p>
+    ${pick("Q",w.q,0)}${pick("W",w.w,1)}<div class="slot">E (고정)</div>${skillRow(S[w.e])}
+    ${w.f?`<div class="slot">변신 중 스킬 (${num(w.ft)}초 지속, 자동 공격 사거리 ${num(w.fr)}m)</div>`+w.f.map(i=>skillRow(S[i])).join(""):""}${pick("패시브",w.p,2)}</div>
+  <div class="card"><h3>이 무기를 만났을 때</h3><p>${esc(ln[2])}</p></div>
+  <div class="card"><h3>실전 상성</h3>${!ex?'<p class="skd">받는 중이에요.</p>':ex.fail?'<p class="skd">상성 기록을 받지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>':ms.length?`<p class="skd">최근 30일, ${esc(kindName())}, 20전 이상만 모았어요. 평균 IP 차가 크면 장비 덕일 수 있어요.</p>${best.length?`<div class="slot">잘 이기는 상대</div>${best.map(row).join("")}`:""}${worst.length?`<div class="slot">조심할 상대</div>${worst.map(row).join("")}`:""}`:'<p class="skd">20전 넘게 싸운 상대가 아직 없어요.</p>'}</div>
+  <div class="card"><h3>많이 쓰는 장비</h3>${!ex?'<p class="skd">받는 중이에요.</p>':(ex.b||[]).length?gearHtml(ex.b):'<p class="skd">10전 넘게 쓰인 장비 조합이 없어요.</p>'}</div>`;
+}
+function gearHtml(bs){ const L=[...bs].sort((a,b)=>(b.kills+b.deaths)-(a.kills+a.deaths)).slice(0,3);
+  return L.map((x,i)=>`<div class="sk"><div class="skh"><span>${i+1}. ${fmt(x.kills)}승 ${fmt(x.deaths)}패</span><span class="cd">${pct(x.adjustedWinrate)}</span></div><div class="gear">${B_SLOT.filter(([k])=>k!=="mainHand"&&x.slots[k]).map(([k,n])=>`<i>${n}</i>${esc(gearName(x.slots[k]))}`).join("<br>")}</div><div class="skd">평균 IP ${fmt(x.avgIp)} · 셋 가격 ${x.kitValueSilver?fmt(x.kitValueSilver/1e4)+"만":"-"}${!x.deaths&&x.kills>=30?" · 패배가 0이라 정상적인 싸움이 아닐 수 있어요":""}</div>
+   <details style="margin:8px 0 0"><summary>방어구 스킬 보기</summary><div class="box">${GEAR3.map(([k,n])=>{const g=SK.gear[x.slots[k]];return g?`<div class="slot">${n} · ${esc(gearName(x.slots[k]))}</div>`+g.map(i=>skillRow(SK.spells[i])).join(""):"";}).join("")}</div></details></div>`).join("");
+}
+const oppOptions=sel=>Object.entries(SK.lines).map(([k,l])=>`<optgroup label="${esc(l[0])}">${Object.entries(SK.weapons).filter(([,w])=>w.l===k).map(([b])=>`<option value="${b}" ${b===sel?"selected":""}>${esc(gearName(b))}</option>`).join("")}</optgroup>`).join("");
+// ---------- 대치 화면 ----------
+function drawVersus(){
+  const b=dBase,o=vOpp,w=SK.weapons[b],ow=SK.weapons[o],S=SK.spells; if(!vSet||vSet.o!==o) vSet={o,s:[...ow.d]};
+  const m=matchup(b,o,SK,dSet,vSet.s,dCdr),rk=rankW(w,ow,S,vSet.s),top=rk[0],mr=(dExtra?.m?.matchups||[]).find(z=>z.opponent===o);
+  const span=60,bars=(cd,col)=>{let h="";if(!cd)return h;for(let t=0;t<span;t+=cd)h+=`<i style="left:${t/span*100}%;width:${Math.max(0.6,Math.min(cd,span-t)/span*100-0.4)}%;--c:${col}"></i>`;return h;};
+  const tr=(n,cd,col)=>`<div class="tlr"><span>${n}</span><div class="tlb" role="img" aria-label="${n} ${num(cd)}초마다">${bars(cd,col)}</div></div>`;
+  const wopt=(ids,sel)=>ids.map(i=>`<option value="${i}" ${i===sel?"selected":""}>${esc(S[i].n)} (${cdText(S[i])})</option>`).join("");
+  // 상대 큰 기술을 막는 방어구 스킬: 쿨 짧은 순
+  const gs={}; for(const [g,ids] of Object.entries(SK.gear)) for(const i of ids){const k=defends(S[i],m.oE); if(k&&["면역","묶기 면역","정화"].includes(k)) (gs[i]??={k,g:[]}).g.push(g);}
+  const gl=Object.entries(gs).sort((p,q)=>S[p[0]].c-S[q[0]].c).slice(0,6);
+  const gname=a=>a.length>2?({HEAD:"머리",ARMOR:"갑옷",SHOES:"신발"}[a[0].split("_")[0]]+` 공용 (${a.every(z=>z.includes("_CLOTH_"))?"천":a.every(z=>z.includes("_LEATHER_"))?"가죽":a.every(z=>z.includes("_PLATE_"))?"플레이트":"모든 재질"})`):a.map(gearName).join(", ");
+  $("bDetail").innerHTML=`<button class="back" data-back="1">‹ ${esc(gearName(b))}</button>
+  <h2>${esc(gearName(b))} 대 ${esc(gearName(o))}</h2>
+  <p class="sub">${mr?`최근 30일 ${esc(kindName())} 실전 승률 <b class="${mr.winrate>=.5?"pos":"neg"}">${pct(mr.winrate)}</b> (${fmt(mr.fights)}전, 평균 IP 차 ${mr.avgIpEdge>0?"+":""}${fmt(mr.avgIpEdge)})${mr.fights<20?" · 전적이 적어 참고만 하세요":""}`:!dExtra?"실전 기록을 받는 중이에요.":dExtra.fail?"실전 기록을 받지 못했어요. 아래 계산은 그대로 쓸 수 있어요.":"이 상대와 싸운 기록이 없어요."}</p>
+  <div class="card"><label class="f" for="vOpp">상대 무기</label><select id="vOpp">${oppOptions(o)}</select>
+    <label class="f" for="vMW">내 W</label><select id="vMW">${wopt(w.w,dSet[1])}</select>
+    <label class="f" for="vOW">상대 W (모르면 그대로 두세요)</label><select id="vOW">${wopt(ow.w,vSet.s[1])}</select>
+    <label class="f" for="vCd">내 쿨타임 감소 속도</label><select id="vCd">${[0,.05,.1,.2,.3].map(v=>`<option value="${v}" ${v===dCdr?"selected":""}>${v?`${v*100}%`:"없음"}</option>`).join("")}</select></div>
+  <div class="card"><h3>이 상대에게 좋은 W</h3><p><b>${esc(S[top.id].n)}</b> (${cdText(S[top.id])})${top.id===dSet[1]?" · 지금 고른 스킬이에요":""}</p><p class="skd">${top.why.length?top.why.map(esc).join(". ")+".":"상대에 맞춰 바꿀 필요 없이 기본 추천을 쓰면 돼요."}</p>
+    ${top.id!==dSet[1]?`<button class="copy" data-use="${top.id}">이 스킬로 바꾸기</button>`:""}
+    ${rk[1]&&rk[1].sc>2&&rk[1].why.length?`<p class="skd" style="margin-top:10px">다음 후보: <b>${esc(S[rk[1].id].n)}</b>. ${rk[1].why.map(esc).join(". ")}.</p>`:""}</div>
+  <div class="card"><h3>쿨타임 비교 (60초)</h3><p class="skd">막대 시작점이 스킬을 쓰는 순간이에요. 서로 쿨이 돌 때마다 바로 쓴다고 봤어요.${w.f||ow.f?" 변신 무기의 E는 변신 중에 쓰는 큰 기술로 계산했어요.":""}</p>
+    <div class="tl">${tr("내 E",m.mc.E,"#b8902f")}${tr("상대 E",m.oc.E,"#a8574c")}${tr("내 W",m.mc.W,"#6d5a27")}${tr("상대 W",m.oc.W,"#663a34")}
+    <div class="tlr"><span></span><div class="tlx">${[0,15,30,45,60].map(t=>`<span style="left:${t/60*100}%;${t===0?"transform:none":t===60?"transform:translateX(-100%)":""}">${t}${t===60?"초":""}</span>`).join("")}</div></div></div>
+    <div class="grid"><div>내 E<span>${num(m.mc.E)}초</span></div><div>상대 E<span>${num(m.oc.E)}초</span></div><div>1분에 E<span>${1+Math.floor((span-.01)/m.mc.E)}번 대 ${1+Math.floor((span-.01)/m.oc.E)}번</span></div></div></div>
+  <div class="card"><h3>대치 방법</h3>${m.tips.map(([h,t])=>`<div class="tip"><b>${esc(h)}</b><br>${esc(t)}</div>`).join("")}<div class="tip"><b>${esc(SK.lines[ow.l][0])} 상대 요령</b><br>${esc(SK.lines[ow.l][2])}</div></div>
+  <div class="card"><h3>막을 수 있는 방어구 스킬</h3><p class="skd">상대 «${esc(m.oE.n)}»(${num(m.oc.E)}초)에 타이밍을 맞춰 썼을 때 기준이에요.</p>${gl.map(([i,z])=>`<div class="sk"><div class="skh"><span>${esc(S[i].n)}</span><span class="cd">${cdText(S[i])}</span></div><div class="skd">${esc(gname(z.g))} · <b>${z.k}${S[i].g.immune&&z.k!=="정화"?` ${num(S[i].g.immune)}초`:""}</b> · ${coverText(S[i].c/(1+dCdr),m.oc.E,S[i],m.oE)}</div></div>`).join("")}</div>
+  <div class="card"><h3>내 싸우는 순서</h3>${rotHtml(b,w,dSet)}</div>`;
+}
+// 주소(#w=무기&v=상대)로 화면을 옮겨 휴대폰 뒤로가기가 먹게 한다
+let listY=0;
+function route(){
+  const h=new URLSearchParams(location.hash.slice(1)),b=h.get("w"),v=h.get("v"),on=!!(SK&&tab==="build"&&SK.weapons[b]);
+  document.body.classList.toggle("bd",on); if(!on){dBase=null;return;}
+  if(dBase!==b) dExtra=null; const nv=SK.weapons[v]?v:null;
+  if(dBase===b) vOpp=nv; else {dBase=b;dSet=[...SK.weapons[b].d];vOpp=nv;}
+  if(vOpp) drawVersus(); else drawDetail(); if(!dExtra||dExtra.fail) fetchExtra(b);
+}
+async function fetchExtra(b){ const v=vOpp; const q=`region=${$("bRegion").value}&kind=${$("bKind").value}`,key=b+q; let r=mCache[key];
+  if(!r){ try{ const [m,bl]=await Promise.all([arsenal(`/weapons/${encodeURIComponent(b)}?${q}&range=30d`),arsenal(`/builds?${q}&range=30d&minSample=10&limit=20&weapon=${encodeURIComponent(b)}`)]); r=mCache[key]={m:m.data,b:bl.data.builds}; }
+    catch(e){ r={fail:true,b:(bData?.builds||[]).filter(x=>x.slots.mainHand===b)}; } }
+  if(dBase!==b||!document.body.classList.contains("bd")) return; dExtra=r; if(vOpp) drawVersus(); else drawDetail(); }
+function go(b,v){ if(!dBase) listY=scrollY; location.hash="w="+b+(v?"&v="+v:""); }
+addEventListener("hashchange",()=>{ const was=!!dBase; if(location.hash.startsWith("#w=")&&tab!=="build") setTab("build"); route(); scrollTo(0,dBase?0:was?listY:0); });
+$("bDetail").addEventListener("click",e=>{ const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.back) location.hash=vOpp?"w="+dBase:"";
+  else if(t.dataset.v) go(dBase,t.dataset.v);
+  else if(t.dataset.use){dSet[1]=t.dataset.use;drawVersus();}
+  else if(t.dataset.s){dSet[+t.dataset.s]=t.dataset.id;const y=scrollY;drawDetail();scrollTo(0,y);$("bDetail").querySelector(`[data-id="${t.dataset.id}"]`)?.focus({preventScroll:true});} });
+$("bDetail").addEventListener("change",e=>{ const i=e.target.id,v=e.target.value,y=scrollY;
+  if((i==="dOpp"||i==="vOpp")&&v){ go(dBase,v); return; }
+  if(i==="vMW") dSet[1]=v; else if(i==="vOW") vSet.s[1]=v; else if(i==="vCd") dCdr=+v; else return;
+  drawVersus(); scrollTo(0,y); $(i)?.focus({preventScroll:true}); });
+$("bList").addEventListener("click",e=>{const t=e.target.closest("[data-w]"); if(t) go(t.dataset.w);});
+$("bSeg").addEventListener("click",e=>{const v=e.target.dataset?.v; if(v){bView=v;drawBuilds();}});
+$("bLine").addEventListener("change",()=>drawBuilds()); $("bFind").addEventListener("input",()=>drawBuilds());
 function drawBuilds(){
+  document.body.classList.toggle("bw",bView==="w"); for(const x of $("bSeg").children) x.classList.toggle("on",x.dataset.v===bView);
+  if(bView==="w"){drawWeapons();return;}
   if(!bData) return; const st=$("bStatus"),ip=+$("bIp").value,pr=+$("bPrice").value,mn=+$("bMin").value,w=$("bWeapon").value;
   const L=bData.builds.filter(x=>x.fights>=mn&&(!ip||x.avgIp<=ip)&&(!pr||(x.kitValueSilver&&x.kitValueSilver<=pr))&&(!w||x.slots.mainHand===w));
   const f={wr:x=>-x.adjustedWinrate,even:x=>-(x.even??-1),fights:x=>-x.fights,price:x=>x.kitValueSilver??Infinity}[bSortKey];
@@ -432,7 +666,7 @@ function drawBuilds(){
   $("bSort").innerHTML=B_SORT.map(([k,n])=>`<button data-k="${k}" class="${k===bSortKey?"on":""}">${n}</button>`).join("");
   const pc=v=>v===null?"-":fmt(v*100,1)+"%";
   $("bList").innerHTML=L.length?L.map(x=>`
-  <div class="card">
+  <button class="card wl" data-w="${esc(x.slots.mainHand)}">
     <div class="top"><div class="nm">${esc(gearName(x.slots.mainHand))}${x.avgIp>=1600?'<span class="badge">고가 장비 위주</span>':""}</div><div class="tot wr">${pc(x.adjustedWinrate)}</div></div>
     <div class="gear">${B_SLOT.filter(([k])=>k!=="mainHand"&&x.slots[k]).map(([k,n])=>`<i>${n}</i>${esc(gearName(x.slots[k]))}`).join("<br>")}</div>
     <div class="grid">
@@ -440,17 +674,18 @@ function drawBuilds(){
       <div>동급 무기 승률<span class="${x.even!==null&&x.even<0.5?"old":""}">${pc(x.even)}</span></div>
       <div>평균 IP<span>${fmt(x.avgIp)}</span></div>
       <div>셋 가격<span>${x.kitValueSilver?fmt(x.kitValueSilver/1e4,0)+"만":"-"}</span></div>
-    </div>
-  </div>`).join(""):'<p class="note">조건에 맞는 셋팅이 없어요. IP나 가격 조건을 넓혀보세요.</p>';
+    </div>${!x.deaths&&x.kills>=30?'<div class="skd" style="margin-top:8px">패배가 0이라 정상적인 싸움이 아닐 수 있어요.</div>':""}
+    <div class="more">스킬 셋팅과 대치법 보기</div>
+  </button>`).join(""):'<p class="note">조건에 맞는 셋팅이 없어요. IP나 가격 조건을 넓혀보세요.</p>';
 }
-$("bSort").addEventListener("click",e=>{const k=e.target.dataset?.k;if(k){bSortKey=k;drawBuilds();}});
+$("bSort").addEventListener("click",e=>{const k=e.target.dataset?.k;if(k){if(bView==="w")wSortKey=k;else bSortKey=k;drawBuilds();}});
 for(const i of ["bRegion","bKind","bRange","bMin","bWeapon"]) $(i).addEventListener("change",loadBuilds);
 for(const i of ["bIp","bPrice"]) $(i).addEventListener("change",drawBuilds);
 let tab="trade";
 function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");document.body.classList.toggle("plan",t==="plan");document.body.classList.toggle("build",t==="build");
   for(const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on",b.dataset.m===t);
   $("go").textContent=t==="refine"?"가공 수익 찾기":"이익 찾기";
-  results=[];drawSort();drawList();$("status").textContent="";if(t==="build"&&!bData) loadBuilds();}
+  results=[];drawSort();drawList();$("status").textContent="";if(t==="build"&&!bData){skillsReady.then(()=>{drawBuilds();route();});loadBuilds();} else if(t==="build") route();}
 let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER","CLOTH"],"kind");
 chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
@@ -521,8 +756,8 @@ function drawList(){
   </div>`).join("");
 }
 
-$("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){setTab(m);save();}});
-setTab("plan");
+$("tabs").addEventListener("click",e=>{const m=e.target.dataset?.m;if(m){if(location.hash) history.replaceState(null,"",location.pathname+location.search);setTab(m);save();}});
+setTab(location.hash.startsWith("#w=")?"build":"plan");
 
 // ---------- 1회 운송 계획 ----------
 const PK=["pServer","pStart","pBudget","pCap","pAge","pShare","pRisk","pPremium","pMode","pItems"];
