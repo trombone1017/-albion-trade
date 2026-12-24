@@ -1,0 +1,659 @@
+{
+"generatedAt": "2026-12-24T00:44:44Z",
+"source": "https://albion-arsenal.com",
+"filters": {
+"region": "asia",
+"kind": "1v1",
+"range": "7d",
+"minSample": 50
+},
+"builds": [
+{
+"id": 463,
+"url": "https://albion-arsenal.com/build/463",
+"slots": {
+"mainHand": "MAIN_FIRESTAFF_CRYSTAL",
+"offHand": "OFF_SPIKEDSHIELD_MORGANA",
+"head": "HEAD_CLOTH_HELL",
+"armor": "ARMOR_CLOTH_MORGANA",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 689,
+"deaths": 49,
+"adjustedWinrate": 0.90347,
+"avgIp": 1895,
+"kitValueSilver": 1203794
+},
+{
+"id": 7184,
+"url": "https://albion-arsenal.com/build/7184",
+"slots": {
+"mainHand": "2H_CLAYMORE",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_FW_MARTLOCK"
+},
+"kills": 457,
+"deaths": 201,
+"adjustedWinrate": 0.64275,
+"avgIp": 1420,
+"kitValueSilver": 495965
+},
+{
+"id": 11,
+"url": "https://albion-arsenal.com/build/11",
+"slots": {
+"mainHand": "2H_DUALAXE_KEEPER",
+"offHand": null,
+"head": "HEAD_CLOTH_HELL",
+"armor": "ARMOR_LEATHER_SET3",
+"shoes": "SHOES_CLOTH_ROYAL",
+"cape": "CAPEITEM_UNDEAD"
+},
+"kills": 383,
+"deaths": 116,
+"adjustedWinrate": 0.71131,
+"avgIp": 1428,
+"kitValueSilver": 1083474
+},
+{
+"id": 10006,
+"url": "https://albion-arsenal.com/build/10006",
+"slots": {
+"mainHand": "MAIN_SPEAR_KEEPER",
+"offHand": "OFF_TOTEM_KEEPER",
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_PLATE_AVALON",
+"shoes": "SHOES_LEATHER_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 357,
+"deaths": 79,
+"adjustedWinrate": 0.7623,
+"avgIp": 1095,
+"kitValueSilver": 1681934
+},
+{
+"id": 15135,
+"url": "https://albion-arsenal.com/build/15135",
+"slots": {
+"mainHand": "MAIN_RAPIER_MORGANA",
+"offHand": "OFF_TORCH",
+"head": "HEAD_CLOTH_HELL",
+"armor": "ARMOR_LEATHER_MORGANA",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 303,
+"deaths": 4,
+"adjustedWinrate": 0.95374,
+"avgIp": 1905,
+"kitValueSilver": 26051080
+},
+{
+"id": 607,
+"url": "https://albion-arsenal.com/build/607",
+"slots": {
+"mainHand": "2H_SHAPESHIFTER_SET1",
+"offHand": null,
+"head": "HEAD_PLATE_ROYAL",
+"armor": "ARMOR_PLATE_AVALON",
+"shoes": "SHOES_LEATHER_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 252,
+"deaths": 89,
+"adjustedWinrate": 0.66833,
+"avgIp": 1539,
+"kitValueSilver": 1901821
+},
+{
+"id": 5765,
+"url": "https://albion-arsenal.com/build/5765",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_PLATE_ROYAL",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 220,
+"deaths": 58,
+"adjustedWinrate": 0.71644,
+"avgIp": 1044,
+"kitValueSilver": 432521
+},
+{
+"id": 185,
+"url": "https://albion-arsenal.com/build/185",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_PLATE_SET2",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 216,
+"deaths": 140,
+"adjustedWinrate": 0.53345,
+"avgIp": 1065,
+"kitValueSilver": 247618
+},
+{
+"id": 2461,
+"url": "https://albion-arsenal.com/build/2461",
+"slots": {
+"mainHand": "2H_DUALAXE_KEEPER",
+"offHand": null,
+"head": "HEAD_CLOTH_HELL",
+"armor": "ARMOR_LEATHER_SET3",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_UNDEAD"
+},
+"kills": 210,
+"deaths": 36,
+"adjustedWinrate": 0.78051,
+"avgIp": 1482,
+"kitValueSilver": 1565134
+},
+{
+"id": 2176,
+"url": "https://albion-arsenal.com/build/2176",
+"slots": {
+"mainHand": "2H_DUALCROSSBOW_CRYSTAL",
+"offHand": null,
+"head": "HEAD_LEATHER_SET1",
+"armor": "ARMOR_LEATHER_AVALON",
+"shoes": "SHOES_CLOTH_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 208,
+"deaths": 77,
+"adjustedWinrate": 0.65159,
+"avgIp": 1563,
+"kitValueSilver": 1133709
+},
+{
+"id": 1654,
+"url": "https://albion-arsenal.com/build/1654",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_PLATE_SET3",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 196,
+"deaths": 165,
+"adjustedWinrate": 0.47012,
+"avgIp": 1028,
+"kitValueSilver": 237135
+},
+{
+"id": 2,
+"url": "https://albion-arsenal.com/build/2",
+"slots": {
+"mainHand": "2H_DUALSICKLE_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_MORGANA",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_FW_CAERLEON"
+},
+"kills": 196,
+"deaths": 169,
+"adjustedWinrate": 0.46463,
+"avgIp": 1370,
+"kitValueSilver": 482592
+},
+{
+"id": 311,
+"url": "https://albion-arsenal.com/build/311",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_PLATE_SET1",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 179,
+"deaths": 131,
+"adjustedWinrate": 0.4987,
+"avgIp": 1062,
+"kitValueSilver": 267285
+},
+{
+"id": 8341,
+"url": "https://albion-arsenal.com/build/8341",
+"slots": {
+"mainHand": "MAIN_FIRESTAFF_CRYSTAL",
+"offHand": "OFF_SPIKEDSHIELD_MORGANA",
+"head": "HEAD_CLOTH_HELL",
+"armor": "ARMOR_CLOTH_AVALON",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 177,
+"deaths": 28,
+"adjustedWinrate": 0.78371,
+"avgIp": 1651,
+"kitValueSilver": 4109084
+},
+{
+"id": 1954,
+"url": "https://albion-arsenal.com/build/1954",
+"slots": {
+"mainHand": "MAIN_DAGGER",
+"offHand": "OFF_TORCH",
+"head": "HEAD_PLATE_AVALON",
+"armor": "ARMOR_LEATHER_SET2",
+"shoes": "SHOES_CLOTH_AVALON",
+"cape": "CAPEITEM_FW_BRIDGEWATCH"
+},
+"kills": 166,
+"deaths": 69,
+"adjustedWinrate": 0.61855,
+"avgIp": 1520,
+"kitValueSilver": 1519748
+},
+{
+"id": 340,
+"url": "https://albion-arsenal.com/build/340",
+"slots": {
+"mainHand": "2H_CLEAVER_HELL",
+"offHand": null,
+"head": "HEAD_PLATE_AVALON",
+"armor": "ARMOR_LEATHER_AVALON",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 166,
+"deaths": 16,
+"adjustedWinrate": 0.83601,
+"avgIp": 1834,
+"kitValueSilver": 12749887
+},
+{
+"id": 10776261,
+"url": "https://albion-arsenal.com/build/10776261",
+"slots": {
+"mainHand": "MAIN_FIRESTAFF_CRYSTAL",
+"offHand": "OFF_SPIKEDSHIELD_MORGANA",
+"head": "HEAD_PLATE_FEY",
+"armor": "ARMOR_CLOTH_MORGANA",
+"shoes": "SHOES_LEATHER_FEY",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 161,
+"deaths": 0,
+"adjustedWinrate": 0.95445,
+"avgIp": 2009,
+"kitValueSilver": null
+},
+{
+"id": 172,
+"url": "https://albion-arsenal.com/build/172",
+"slots": {
+"mainHand": "2H_SPEAR",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_PLATE_SET2",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 160,
+"deaths": 97,
+"adjustedWinrate": 0.53634,
+"avgIp": 1114,
+"kitValueSilver": 188162
+},
+{
+"id": 489,
+"url": "https://albion-arsenal.com/build/489",
+"slots": {
+"mainHand": "2H_SHAPESHIFTER_AVALON",
+"offHand": null,
+"head": "HEAD_PLATE_ROYAL",
+"armor": "ARMOR_PLATE_AVALON",
+"shoes": "SHOES_LEATHER_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 141,
+"deaths": 50,
+"adjustedWinrate": 0.64207,
+"avgIp": 1380,
+"kitValueSilver": 1539682
+},
+{
+"id": 430,
+"url": "https://albion-arsenal.com/build/430",
+"slots": {
+"mainHand": "MAIN_RAPIER_MORGANA",
+"offHand": "OFF_TORCH",
+"head": "HEAD_LEATHER_SET1",
+"armor": "ARMOR_LEATHER_MORGANA",
+"shoes": "SHOES_CLOTH_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 129,
+"deaths": 22,
+"adjustedWinrate": 0.75765,
+"avgIp": 1817,
+"kitValueSilver": 3808973
+},
+{
+"id": 11139,
+"url": "https://albion-arsenal.com/build/11139",
+"slots": {
+"mainHand": "2H_FROSTSTAFF",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_PLATE_HELL",
+"cape": "CAPEITEM_FW_MARTLOCK"
+},
+"kills": 129,
+"deaths": 58,
+"adjustedWinrate": 0.59015,
+"avgIp": 1280,
+"kitValueSilver": 232363
+},
+{
+"id": 10228,
+"url": "https://albion-arsenal.com/build/10228",
+"slots": {
+"mainHand": "MAIN_DAGGER",
+"offHand": "OFF_TORCH",
+"head": "HEAD_PLATE_AVALON",
+"armor": "ARMOR_LEATHER_SET2",
+"shoes": "SHOES_CLOTH_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 122,
+"deaths": 63,
+"adjustedWinrate": 0.55826,
+"avgIp": 1532,
+"kitValueSilver": 847855
+},
+{
+"id": 10772519,
+"url": "https://albion-arsenal.com/build/10772519",
+"slots": {
+"mainHand": "MAIN_FIRESTAFF_CRYSTAL",
+"offHand": "OFF_SPIKEDSHIELD_MORGANA",
+"head": "HEAD_PLATE_FEY",
+"armor": "ARMOR_LEATHER_DRAGON",
+"shoes": "SHOES_LEATHER_FEY",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 119,
+"deaths": 0,
+"adjustedWinrate": 0.93935,
+"avgIp": 2006,
+"kitValueSilver": null
+},
+{
+"id": 558976,
+"url": "https://albion-arsenal.com/build/558976",
+"slots": {
+"mainHand": "MAIN_SPEAR_LANCE_AVALON",
+"offHand": "OFF_TOTEM_KEEPER",
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_LEATHER_SET3",
+"shoes": "SHOES_PLATE_HELL",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 119,
+"deaths": 42,
+"adjustedWinrate": 0.63389,
+"avgIp": 1018,
+"kitValueSilver": 367279
+},
+{
+"id": 422,
+"url": "https://albion-arsenal.com/build/422",
+"slots": {
+"mainHand": "MAIN_FIRESTAFF_CRYSTAL",
+"offHand": "OFF_SPIKEDSHIELD_MORGANA",
+"head": "HEAD_CLOTH_AVALON",
+"armor": "ARMOR_CLOTH_AVALON",
+"shoes": "SHOES_LEATHER_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 119,
+"deaths": 41,
+"adjustedWinrate": 0.63847,
+"avgIp": 1653,
+"kitValueSilver": 4573999
+},
+{
+"id": 3075,
+"url": "https://albion-arsenal.com/build/3075",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET2",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 116,
+"deaths": 66,
+"adjustedWinrate": 0.53488,
+"avgIp": 1056,
+"kitValueSilver": 267977
+},
+{
+"id": 117,
+"url": "https://albion-arsenal.com/build/117",
+"slots": {
+"mainHand": "2H_INFERNOSTAFF",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_PLATE_SET3",
+"cape": "CAPEITEM_FW_MARTLOCK"
+},
+"kills": 115,
+"deaths": 92,
+"adjustedWinrate": 0.45954,
+"avgIp": 1036,
+"kitValueSilver": 168059
+},
+{
+"id": 1258,
+"url": "https://albion-arsenal.com/build/1258",
+"slots": {
+"mainHand": "2H_KNUCKLES_AVALON",
+"offHand": null,
+"head": "HEAD_CLOTH_MORGANA",
+"armor": "ARMOR_LEATHER_AVALON",
+"shoes": "SHOES_LEATHER_AVALON",
+"cape": "CAPEITEM_SMUGGLER"
+},
+"kills": 114,
+"deaths": 56,
+"adjustedWinrate": 0.5652,
+"avgIp": 1614,
+"kitValueSilver": 4793609
+},
+{
+"id": 30606,
+"url": "https://albion-arsenal.com/build/30606",
+"slots": {
+"mainHand": "MAIN_ARCANESTAFF",
+"offHand": "OFF_DEMONSKULL_HELL",
+"head": "HEAD_LEATHER_MORGANA",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_LEATHER_SET3",
+"cape": "CAPEITEM_FW_MARTLOCK"
+},
+"kills": 114,
+"deaths": 108,
+"adjustedWinrate": 0.42165,
+"avgIp": 1340,
+"kitValueSilver": 564914
+},
+{
+"id": 71585,
+"url": "https://albion-arsenal.com/build/71585",
+"slots": {
+"mainHand": "2H_TRIDENT_UNDEAD",
+"offHand": null,
+"head": "HEAD_LEATHER_SET2",
+"armor": "ARMOR_CLOTH_SET3",
+"shoes": "SHOES_PLATE_SET2",
+"cape": "CAPEITEM_FW_THETFORD"
+},
+"kills": 113,
+"deaths": 26,
+"adjustedWinrate": 0.70582,
+"avgIp": 1237,
+"kitValueSilver": 748991
+}
+],
+"weapons": [
+{
+"weapon": "MAIN_FIRESTAFF_CRYSTAL",
+"gearGap": {
+"even": {
+"fights": 802,
+"wins": 464
+}
+}
+},
+{
+"weapon": "2H_CLAYMORE",
+"gearGap": {
+"even": {
+"fights": 1883,
+"wins": 990
+}
+}
+},
+{
+"weapon": "2H_DUALAXE_KEEPER",
+"gearGap": {
+"even": {
+"fights": 724,
+"wins": 305
+}
+}
+},
+{
+"weapon": "MAIN_SPEAR_KEEPER",
+"gearGap": {
+"even": {
+"fights": 1041,
+"wins": 635
+}
+}
+},
+{
+"weapon": "MAIN_RAPIER_MORGANA",
+"gearGap": {
+"even": {
+"fights": 549,
+"wins": 258
+}
+}
+},
+{
+"weapon": "2H_SHAPESHIFTER_SET1",
+"gearGap": {
+"even": {
+"fights": 446,
+"wins": 272
+}
+}
+},
+{
+"weapon": "2H_TRIDENT_UNDEAD",
+"gearGap": {
+"even": {
+"fights": 1887,
+"wins": 1169
+}
+}
+},
+{
+"weapon": "2H_DUALSICKLE_UNDEAD",
+"gearGap": {
+"even": {
+"fights": 1111,
+"wins": 526
+}
+}
+},
+{
+"weapon": "MAIN_DAGGER",
+"gearGap": {
+"even": {
+"fights": 790,
+"wins": 340
+}
+}
+},
+{
+"weapon": "2H_CLEAVER_HELL",
+"gearGap": {
+"even": {
+"fights": 354,
+"wins": 145
+}
+}
+},
+{
+"weapon": "2H_FROSTSTAFF",
+"gearGap": {
+"even": {
+"fights": 757,
+"wins": 416
+}
+}
+},
+{
+"weapon": "MAIN_SPEAR_LANCE_AVALON",
+"gearGap": {
+"even": {
+"fights": 1315,
+"wins": 858
+}
+}
+},
+{
+"weapon": "2H_INFERNOSTAFF",
+"gearGap": {
+"even": {
+"fights": 2022,
+"wins": 1009
+}
+}
+},
+{
+"weapon": "2H_KNUCKLES_AVALON",
+"gearGap": {
+"even": {
+"fights": 1120,
+"wins": 604
+}
+}
+},
+{
+"weapon": "MAIN_ARCANESTAFF",
+"gearGap": {
+"even": {
+"fights": 548,
+"wins": 262
+}
+}
+}
+]
+}

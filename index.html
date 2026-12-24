@@ -26,10 +26,12 @@ input[type=number],input[type=text],select{width:100%;font-size:16px;padding:11p
 .chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#0f1815;font-size:14px;cursor:pointer;user-select:none}
 .chips input{display:none}
 .chips label:has(input:checked){background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
 .tabs button.on{background:var(--gold);color:#1b1404}
 body:not(.refine) .onlyR{display:none}body.refine .onlyT{display:none}
+body:not(.build) .onlyB{display:none}body.build .notP{display:none}
+.wr{font-size:20px}.gear{margin:8px 0 10px;font-size:15px;line-height:1.7}.gear i{font-style:normal;color:var(--mute);display:inline-block;width:44px;font-size:13px}.card a{color:var(--gold)}
 body:not(.plan) .onlyP{display:none}body.plan .notP{display:none}
 .go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#1b1404;font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
 .go:disabled{opacity:.6}
@@ -69,7 +71,7 @@ button{font:inherit}
 <main>
 <h1>알비온 교역 계산기</h1>
 <p class="sub">사서 즉시 판매로 남는 이익을 찾아줍니다. 시세: Albion Online Data Project</p>
-<div class="tabs t3" id="tabs"><button data-m="plan">1회 운송 계획</button><button data-m="trade">교역 목록</button><button data-m="refine">가공 후 판매</button></div>
+<div class="tabs t3" id="tabs"><button data-m="plan">1회 운송 계획</button><button data-m="trade">교역 목록</button><button data-m="refine">가공 후 판매</button><button data-m="build">승률 셋팅</button></div>
 
 <section class="onlyP">
   <div class="card">
@@ -116,6 +118,38 @@ button{font:inherit}
   <b>판매 주문</b>: 판매 도시에 주문을 걸어 기다려요. 세금에 등록수수료 2.5%가 더 붙지만 값이 높아서 이익이 보통 더 커요. 대신 다 팔릴 때까지 시간이 걸려요.<br>
   원자재·정제 자원 T4~T8 전체와 도시 망토(T4~T8, 마법부여 포함), 보물(트로피)을 살펴서 가장 많이 남는 짐 목록을 짜요. 망토는 일반 품질 시세 기준이에요. 시세가 정해둔 시간보다 오래된 품목은 빼고, 품목마다 하루 거래량의 일부만 담아 물량이 부족하지 않게 했어요.<br>
   <b>사는 법</b>: 품목마다 "이 가격까지"보다 싼 판매 주문부터 정해진 수량만큼 사세요. 그 가격을 넘으면 그 품목은 거기서 멈추면 이익이 지켜집니다.</p>
+</section>
+
+<section class="onlyB">
+  <div class="card">
+    <div class="row">
+      <div><label class="f" for="bRegion">서버</label>
+        <select id="bRegion"><option value="asia">아시아</option><option value="americas">아메리카</option><option value="europe">유럽</option><option value="all">전체</option></select></div>
+      <div><label class="f" for="bKind">전투 종류</label>
+        <select id="bKind"><option value="1v1">1대1</option><option value="gank">소규모 (2~9명)</option><option value="zvz">대규모 (10명 이상)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="bRange">기간</label>
+        <select id="bRange"><option value="7d">최근 7일</option><option value="30d">최근 30일</option><option value="24h">최근 24시간</option></select></div>
+      <div><label class="f" for="bMin">최소 전적</label>
+        <select id="bMin"><option value="50">50전 이상</option><option value="100">100전 이상</option><option value="300">300전 이상</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="bIp">평균 장비 수준 (IP)</label>
+        <select id="bIp"><option value="1200">1200 이하 (저렴)</option><option value="1500" selected>1500 이하</option><option value="0">전체</option></select></div>
+      <div><label class="f" for="bPrice">셋 가격</label>
+        <select id="bPrice"><option value="0">전체</option><option value="300000">30만 이하</option><option value="1000000">100만 이하</option><option value="3000000">300만 이하</option></select></div>
+    </div>
+    <label class="f" for="bWeapon">무기</label>
+    <select id="bWeapon"><option value="">모든 무기</option></select>
+  </div>
+  <div id="bStatus" class="stat" role="status"></div>
+  <div class="sortbar" id="bSort"></div>
+  <div id="bList"></div>
+  <p class="note"><b>보정 승률</b>: 전적이 적은 셋팅이 운 좋게 100%로 보이지 않도록 낮춰 잡은 승률이에요. 킬 ÷ (킬 + 데스)가 바탕입니다.<br>
+  <b>동급 무기 승률</b>: 상대와 IP 차이가 100 이내인 싸움만 모은 그 무기의 승률이에요. 셋팅 승률은 높은데 이 값이 낮으면 장비 차이로 이긴 셈이에요.<br>
+  킬 기록에는 스킬과 티어가 남지 않아 표시하지 않아요. 잘하는 사람이 많이 쓰는 셋팅은 승률이 높게 나올 수 있어요. 셋 가격은 추정치입니다.<br>
+  자료: <a href="https://albion-arsenal.com" target="_blank" rel="noopener" style="color:var(--gold)">albion-arsenal.com</a></p>
 </section>
 
 <details id="setBox" class="notP" open>
@@ -355,11 +389,68 @@ function findByName(q){
 }
 let RECIPES={};
 const recipesReady=fetch("recipes.json").then(r=>r.ok?r.json():{}).then(d=>{RECIPES=d}).catch(()=>{});
+// 승률 셋팅: albion-arsenal.com 공개 API, 연결이 안 되면 저장해둔 builds.json 사용
+const ARS="https://albion-arsenal.com/api/v1";
+let bData=null,bSortKey="wr",bReq=0;
+const B_SORT=[["wr","보정 승률"],["even","동급 무기 승률"],["fights","전적 많은 순"],["price","싼 순"]];
+const B_SLOT=[["mainHand","무기"],["offHand","보조"],["head","머리"],["armor","갑옷"],["shoes","신발"],["cape","망토"]];
+const EN_CITY={Thetford:"테트포드",Martlock:"마틀록",Bridgewatch:"브리지워치",Lymhurst:"림허스트","Fort Sterling":"포트 스털링",Caerleon:"칼리온",Brecilien:"브레실리엔"};
+function gearName(b){ if(!b) return "";
+  let n=ITEMS["T4_"+b]?.[0]; if(!n) return b;
+  n=n.replace(/^숙련자의 /,""); for(const [e,k] of Object.entries(EN_CITY)) n=n.replace(e,k); return n; }
+async function arsenal(path){ const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{ const r=await fetch(ARS+path,{signal:c.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }finally{clearTimeout(t);} }
+async function loadBuilds(){
+  const req=++bReq, st=$("bStatus"), w=$("bWeapon").value;
+  st.className="stat"; st.textContent="승률 자료 받는 중…";
+  const q=`region=${$("bRegion").value}&kind=${$("bKind").value}&range=${$("bRange").value}`;
+  let d;
+  await itemsReady;
+  try{
+    const [b,ws]=await Promise.all([arsenal(`/builds?${q}&minSample=${$("bMin").value}&limit=100${w?"&weapon="+encodeURIComponent(w):""}`),arsenal(`/weapons?${q}&minSample=50&limit=200`)]);
+    d={live:true,at:b.meta.generatedAt,builds:b.data.builds,weapons:ws.data.weapons};
+  }catch(e){
+    try{ const s=await getJSON("builds.json"); d={live:false,at:s.generatedAt,builds:s.builds,weapons:s.weapons}; }
+    catch(e2){ if(req===bReq){bData=null;$("bList").innerHTML="";$("bSort").innerHTML="";st.className="stat err";st.textContent="승률 자료를 받지 못했어요. 인터넷 연결을 확인하고 다시 시도하세요.";} return; }
+  }
+  if(req!==bReq) return; // 그 사이 조건을 바꿨으면 이전 응답은 버림
+  bData=d; const ev={};
+  for(const x of d.weapons){const g=x.gearGap?.even; ev[x.weapon]=g&&g.fights>=30?g.wins/g.fights:null;}
+  for(const x of d.builds){x.even=ev[x.slots.mainHand]??null; x.fights=x.kills+x.deaths;}
+  const opts=[...new Set(d.weapons.map(x=>x.weapon).concat(w||[]))].map(id=>[id,gearName(id)]).sort((a,b)=>a[1].localeCompare(b[1],"ko"));
+  $("bWeapon").innerHTML='<option value="">모든 무기</option>'+opts.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join("");
+  $("bWeapon").value=w; drawBuilds();
+}
+function drawBuilds(){
+  if(!bData) return; const st=$("bStatus"),ip=+$("bIp").value,pr=+$("bPrice").value,mn=+$("bMin").value,w=$("bWeapon").value;
+  const L=bData.builds.filter(x=>x.fights>=mn&&(!ip||x.avgIp<=ip)&&(!pr||(x.kitValueSilver&&x.kitValueSilver<=pr))&&(!w||x.slots.mainHand===w));
+  const f={wr:x=>-x.adjustedWinrate,even:x=>-(x.even??-1),fights:x=>-x.fights,price:x=>x.kitValueSilver??Infinity}[bSortKey];
+  L.sort((a,b)=>{const p=f(a),q=f(b);return p===q?b.adjustedWinrate-a.adjustedWinrate:p-q;});
+  const t=new Date(bData.at), when=`${t.getMonth()+1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;
+  st.className=bData.live?"stat":"stat err";
+  st.textContent=bData.live?`셋팅 ${L.length}개 · ${when} 기준`:`실시간 연결이 안 돼 저장된 자료를 보여줘요 (${when}, 아시아 · 1대1 · 최근 7일). 셋팅 ${L.length}개`;
+  $("bSort").innerHTML=B_SORT.map(([k,n])=>`<button data-k="${k}" class="${k===bSortKey?"on":""}">${n}</button>`).join("");
+  const pc=v=>v===null?"-":fmt(v*100,1)+"%";
+  $("bList").innerHTML=L.length?L.map(x=>`
+  <div class="card">
+    <div class="top"><div class="nm">${esc(gearName(x.slots.mainHand))}${x.avgIp>=1600?'<span class="badge">고가 장비 위주</span>':""}</div><div class="tot wr">${pc(x.adjustedWinrate)}</div></div>
+    <div class="gear">${B_SLOT.filter(([k])=>k!=="mainHand"&&x.slots[k]).map(([k,n])=>`<i>${n}</i>${esc(gearName(x.slots[k]))}`).join("<br>")}</div>
+    <div class="grid">
+      <div>전적<span>${fmt(x.kills)}승 ${fmt(x.deaths)}패</span></div>
+      <div>동급 무기 승률<span class="${x.even!==null&&x.even<0.5?"old":""}">${pc(x.even)}</span></div>
+      <div>평균 IP<span>${fmt(x.avgIp)}</span></div>
+      <div>셋 가격<span>${x.kitValueSilver?fmt(x.kitValueSilver/1e4,0)+"만":"-"}</span></div>
+    </div>
+  </div>`).join(""):'<p class="note">조건에 맞는 셋팅이 없어요. IP나 가격 조건을 넓혀보세요.</p>';
+}
+$("bSort").addEventListener("click",e=>{const k=e.target.dataset?.k;if(k){bSortKey=k;drawBuilds();}});
+for(const i of ["bRegion","bKind","bRange","bMin","bWeapon"]) $(i).addEventListener("change",loadBuilds);
+for(const i of ["bIp","bPrice"]) $(i).addEventListener("change",drawBuilds);
 let tab="trade";
-function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");document.body.classList.toggle("plan",t==="plan");
+function setTab(t){tab=t;document.body.classList.toggle("refine",t==="refine");document.body.classList.toggle("plan",t==="plan");document.body.classList.toggle("build",t==="build");
   for(const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on",b.dataset.m===t);
   $("go").textContent=t==="refine"?"가공 수익 찾기":"이익 찾기";
-  results=[];drawSort();drawList();$("status").textContent="";}
+  results=[];drawSort();drawList();$("status").textContent="";if(t==="build"&&!bData) loadBuilds();}
 let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 chips("kinds",RES.map(r=>[r[0],r[1]]),saved.kinds||["PLANKS","METALBAR","LEATHER","CLOTH"],"kind");
 chips("tiers",[4,5,6,7,8,2,3].sort().map(t=>[t,"T"+t]),saved.tiers||["4","5","6"],"tier");
